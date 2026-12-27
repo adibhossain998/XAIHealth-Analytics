@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAIHealth Analytics | Research Studio</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="public_results.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark"><span></span><span></span><span></span><span></span></div><div>XAIHealth <strong>Analytics</strong><small>RESEARCH STUDIO</small></div></div>
+    <div class="sideheading">RESEARCH MODULES</div>
+    <button class="module active" data-task="thyroid"><span class="moduleicon">◈</span><span>Thyroid patterns<small>Multiclass classification</small></span></button>
+    <button class="module" data-task="oncology"><span class="moduleicon">✳</span><span>Oncology outcomes<small>Fixed-horizon response</small></span></button>
+    <div class="sideheading section">WORKSPACE</div>
+    <button class="nav active" data-tab="overview"><span>▦</span> Experiment overview</button>
+    <button class="nav" data-tab="explain"><span>◇</span> Explanation lab</button>
+    <button class="nav" data-tab="audit"><span>≋</span> Reliability &amp; audit</button>
+    <button class="nav" data-tab="benchmark"><span>◫</span> Research benchmark</button>
+    <button class="nav" data-tab="methods"><span>▤</span> Methods &amp; evidence</button>
+    <div class="sidefoot"><div class="statusdot"></div><div><b>Local research workspace</b><small>Offline research studio</small></div></div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="breadcrumb">Research studio <span>/</span> <b id="crumb">Experiment overview</b></div><div class="tag"><span class="statusdot"></span>Synthetic interactive data</div></header>
+    <div class="content">
+      <div class="notice"><b>Research use only.</b> Interactive case analysis uses fictional observations. Research benchmark reports historical public data in aggregate. Not a diagnostic, prognostic, or treatment decision tool.</div>
+      <section class="heading"><div><div class="eyebrow" id="task-type">THYROID RESEARCH</div><h1 id="title">Thyroid pattern classification</h1><p id="description">Three-class classification of simulated thyroid laboratory patterns.</p></div><div class="export-actions"><button class="button secondary" id="export" type="button" disabled>↓ Export JSON</button><button class="button secondary" id="export-csv" type="button" disabled>↓ Export CSV</button></div></section>
+      <form class="toolbar" id="experiment-form">
+        <div class="field"><label for="seed">Random seed</label><input type="number" id="seed" value="42" min="0" max="100000" required></div>
+        <div class="field"><label for="cohort">Synthetic cohort</label><select id="cohort"><option value="600">600 records</option><option value="1200" selected>1,200 records</option><option value="2400">2,400 records</option></select></div>
+        <div class="field model"><label for="model">Model in focus</label><select id="model"><option value="rf">Random forest</option><option value="lr">Logistic regression</option><option value="et">Extra trees</option></select></div>
+        <button class="button primary" id="run" type="submit">Run experiment <span>→</span></button>
+      </form>
+      <div id="live-status" role="status" class="live-status">Initializing the offline research engine…</div>
+      <div id="panel" aria-live="polite"></div>
+      <footer>XAIHealth Analytics · Research use only · See Methods & Evidence for research resources.</footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,243 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const pct = x => (x*100).toFixed(1)+"%";
+const fmt = x => Number(x).toFixed(3);
+const val = x => Number(x).toFixed(2);
+const optionalPct = x => x===null||x===undefined?"—":pct(x);
+const signed = x => (x>=0?"+":"")+Number(x).toFixed(3);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const colors=["#3b9489","#91b4c5","#d5a779"];
+const state={task:"thyroid",tab:"overview",model:"rf",index:0,target:null,data:null,request:0,caseRequest:0,seed:42,n:1200};
+const tabs={overview:"Experiment overview",explain:"Explanation lab",audit:"Reliability & audit",benchmark:"Research benchmark",methods:"Methods & evidence"};
+function query(extra={}){return new URLSearchParams({task:state.task,seed:state.seed,n:state.n,...extra}).toString();}
+function busy(text,error=false){$("live-status").textContent=text;$("live-status").classList.toggle("error",error);}
+async function api(path,extra={}){
+  // Yield to the browser before CPU-intensive training, then run locally.
+  const settings={task:state.task,seed:state.seed,n:state.n,...extra};
+  await new Promise(resolve=>setTimeout(resolve,25));
+  const exp=XAIEngine.getExperiment(settings.task,settings.seed,settings.n);
+  if(path==="/api/case")return exp.case(settings.model,settings.index,settings.target??null);
+  return exp.summary();
+}
+function active(){
+  document.querySelectorAll(".module").forEach(b=>b.classList.toggle("active",b.dataset.task===state.task));
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));
+  $("crumb").textContent=tabs[state.tab];
+}
+async function load(){
+  const request=++state.request;
+  state.caseRequest++;
+  state.data=null;$("run").disabled=true;$("export").disabled=true;$("export-csv").disabled=true;
+  $("panel").innerHTML='<div class="card loading">Training and calibrating three models on synthetic data…</div>';
+  busy("Running a reproducible experiment. Please wait.");
+  try{
+    const d=await api("/api/summary");
+    if(request!==state.request)return;
+    state.data=d;state.index=0;state.target=null;
+    $("title").textContent=d.title;$("description").textContent=d.description;
+    $("task-type").textContent=state.task==="thyroid"?"THYROID RESEARCH":"ONCOLOGY RESEARCH";
+    $("export").disabled=false;$("export-csv").disabled=false;
+    busy(`Seed ${d.seed} · ${d.train_count.toLocaleString()} training · ${d.cal_count.toLocaleString()} calibration · ${d.test_count.toLocaleString()} held-out records`);
+    render();
+  }catch(e){
+    if(request===state.request){busy(e.message,true);$("panel").innerHTML='<div class="error-box">'+esc(e.message)+'</div>';}
+  }finally{if(request===state.request)$("run").disabled=false;}
+}
+function header(title,sub,badge=""){return `<div class="cardhead"><div><h2>${title}</h2><p>${sub}</p></div>${badge?'<span class="pill">'+badge+'</span>':""}</div>`;}
+function metric(label,value,note){return `<div class="metric"><label>${label}</label><strong>${value}</strong><small>${note}</small></div>`;}
+function focused(){return state.data.results[state.model];}
+function overview(){
+  const d=state.data, r=focused(), m=r.metrics;
+  return `<div class="cards">${metric("Macro F1",fmt(m.macro_f1),"Equal class weighting")}${metric("Balanced accuracy",pct(m.balanced_accuracy),"Mean class recall")}${metric("ROC AUC",fmt(m.roc_auc),d.labels.length===3?"Macro one-vs-rest":"Binary discrimination")}${metric("Calibration error",fmt(m.ece),"Lower is better · top-label ECE")}</div>
+  <div class="grid2">
+    <article class="card">${header("Model comparison","Held-out macro F1 · fixed model configurations","Exploratory")}
+      ${Object.entries(d.results).map(([key,x])=>`<div class="bar-row"><div class="bar-top"><span>${x.model}${key===state.model?" · in focus":""}</span><b>${fmt(x.metrics.macro_f1)}</b></div><div class="track"><div class="fill ${key===state.model?"focus":""}" style="width:${x.metrics.macro_f1*100}%"></div></div></div>`).join("")}
+      <p class="caption">No hyperparameter tuning on the test set. Scores are not clinical performance estimates.</p>
+    </article>
+    <article class="card">${header("Synthetic cohort","Class composition and train/test partition")}
+      <div class="cohort-strip">${d.class_counts.map((n,i)=>`<div style="width:${100*n/d.n}%;background:${colors[i]}"></div>`).join("")}</div>
+      <div class="legend">${d.labels.map((l,i)=>`<span><i style="background:${colors[i]}"></i>${esc(l)} · ${d.class_counts[i]}</span>`).join("")}</div>
+      <div class="small-stats four"><div><b>${d.n.toLocaleString()}</b><small>Total records</small></div><div><b>${d.train_count}</b><small>Training</small></div><div><b>${d.cal_count}</b><small>Calibration</small></div><div><b>${d.test_count}</b><small>Held-out test</small></div></div>
+      <p class="caption">All observations are generated by a seeded simulation; no external dataset was used.</p>
+    </article>
+  </div>
+  <div class="grid2">
+    <article class="card">${header("Confusion matrix",r.model+" · actual rows, predicted columns")}
+      ${matrix(d.labels,m.confusion)}
+    </article>
+    <article class="card">${header("Class-level performance",r.model+" · held-out data")}
+      <div class="table-wrap"><table><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th></tr></thead><tbody>${m.class_metrics.map((c,i)=>`<tr><td>${esc(d.labels[i])}</td><td>${fmt(c.precision)}</td><td>${fmt(c.recall)}</td><td>${fmt(c.f1)}</td><td>${c.support}</td></tr>`).join("")}</tbody></table></div>
+    </article>
+  </div>
+  <article class="card">${header("Complete benchmark","All three models with separate calibration data")}
+    <div class="table-wrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Balanced acc.</th><th>Macro F1</th><th>AUC</th><th>Multiclass Brier</th><th>Log loss</th><th>ECE</th></tr></thead><tbody>${Object.entries(d.results).map(([key,x])=>`<tr class="${key===state.model?"selected-row":""}"><td>${x.model}</td>${["accuracy","balanced_accuracy","macro_f1","roc_auc","brier","log_loss","ece"].map(k=>"<td>"+fmt(x.metrics[k])+"</td>").join("")}</tr>`).join("")}</tbody></table></div>
+  </article>
+  <article class="card spaced">${header("Paired model comparison","Same held-out observations · A minus B accuracy and Brier differences")}
+    <div class="table-wrap"><table><thead><tr><th>A / B</th><th>Both correct</th><th>A only</th><th>B only</th><th>Both wrong</th><th>Disagreement</th><th>Accuracy Δ</th><th>Brier Δ</th></tr></thead><tbody>${d.paired_comparison.map(v=>`<tr><td>${esc(v.a.toUpperCase())} / ${esc(v.b.toUpperCase())}</td><td>${v.both_correct}</td><td>${v.a_only_correct}</td><td>${v.b_only_correct}</td><td>${v.both_wrong}</td><td>${pct(v.disagreement_rate)}</td><td>${signed(v.accuracy_delta)}</td><td>${signed(v.brier_delta)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="caption">Positive accuracy Δ favors A; negative Brier Δ favors A. Descriptive comparison only; no inferential test or model selection.</p>
+  </article>`;
+}
+function matrix(labels,mat){
+  const max=Math.max(...mat.flat(),1);
+  return `<div class="table-wrap"><table class="matrix-table"><thead><tr><th>Actual ↓ / Pred. →</th>${labels.map(l=>"<th>"+esc(l)+"</th>").join("")}</tr></thead><tbody>${mat.map((row,i)=>`<tr><td>${esc(labels[i])}</td>${row.map((v,j)=>`<td style="background:${i===j?`rgba(8,127,120,${.10+.74*v/max})`:`rgba(178,90,70,${.05+.4*v/max})`};color:${i===j&&v/max>.7?"white":"#193a39"}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function explain(){
+  const d=state.data;
+  return `<article class="card spaced">${header("Select a simulated observation","Investigate model behavior on held-out fictional cases only.","Local explanation")}
+    <form class="controls" id="caseform"><div class="field"><label for="case-index">Test-set row (1–${d.test_count})</label><input id="case-index" type="number" min="1" max="${d.test_count}" value="${state.index+1}" required></div><button class="button primary" type="submit">Analyze observation</button><div id="case-status" role="status" class="caption"></div></form>
+    <div class="callout">Inputs are simulated dimensionless indices, not lab values. Explanations show how a model responds to its inputs; they do not establish causation or actionable medical advice.</div>
+  </article><div id="case-results" class="loading">Calculating local explanation…</div>`;
+}
+async function loadCase(){
+  const req=++state.caseRequest;
+  const extra={model:state.model,index:state.index};if(state.target!==null)extra.target=state.target;
+  if($("case-status"))$("case-status").textContent="Evaluating candidate scenarios…";
+  try{
+    const c=await api("/api/case",extra);
+    if(req!==state.caseRequest||state.tab!=="explain"||!$("case-results"))return;
+    const d=state.data;const a=c.attribution;const max=Math.max(...a.contributions.map(Math.abs),.00001);
+    const cf=c.counterfactual,comparison=c.counterfactual_comparison;
+    $("case-results").className="";
+    $("case-results").innerHTML=`<div class="grid2">
+      <article class="card">${header("Model prediction",esc(c.case_id)+" · "+focused().model)}
+      <div class="score">${esc(d.labels[c.predicted])}</div><div class="score-label">Simulated observed label: ${esc(d.labels[c.observed])}</div>
+      <div class="callout">90% nominal uncertainty set: <b>${c.prediction_set.length?c.prediction_set.map(i=>esc(d.labels[i])).join(", "):"Empty set"}</b>. Not a clinical confidence guarantee.</div>
+      <div class="callout"><b>Fixed research flag: ${c.confidence_flags.flagged?"Flagged":"Not flagged"}</b> · score margin ${pct(c.confidence_flags.margin)}${c.confidence_flags.reasons.length?" · "+esc(c.confidence_flags.reasons.map(r=>r.replaceAll("_"," ")).join("; ")):""}. Not a care or testing recommendation.</div>
+      ${c.probabilities.map((p,i)=>`<div class="prob"><span>${esc(d.labels[i])}</span><div class="track"><div class="fill ${i===c.predicted?"focus":""}" style="width:${p*100}%"></div></div><b>${pct(p)}</b></div>`).join("")}
+      </article>
+      <article class="card">${header("Local feature attribution","Reference-based exact Shapley · predicted-class probability")}
+        ${a.contributions.map((v,i)=>({v,i})).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)).map(({v,i})=>`<div class="attr"><span>${esc(d.features[i].label)}</span><div class="diverging"><i class="${v>=0?"pos":"neg"}" style="width:${Math.abs(v)/max*49}%"></i></div><b>${signed(v)}</b></div>`).join("")}
+        <p class="caption">Reference probability ${fmt(a.baseline)} + contributions = ${fmt(a.score)}. Additivity residual: ${a.residual.toExponential(1)}. Not the SHAP library.</p>
+      </article></div>
+      <article class="card spaced">${header("Counterfactual scenario","Support-and-stability ranked scenario with balanced regret alternative")}
+        <div class="controls"><div class="field"><label for="target">Alternative class</label><select id="target">${d.labels.map((l,i)=>i===c.predicted?"":`<option value="${i}" ${i===c.target?"selected":""}>${esc(l)}</option>`).join("")}</select></div><button class="button secondary" id="target-run">Search scenario</button></div>
+        <div class="callout">Locked features remain fixed. Candidates use training-donor values; combinations can still be unrealistic. A model class change is not a treatment recommendation.</div>
+        ${cf?`<div class="small-stats"><div><b>${pct(cf.probabilities[c.target])}</b><small>Alternative class probability</small></div><div><b>${cf.changed}</b><small>Modified inputs</small></div><div><b>${val(cf.distance)}</b><small>Standardized L1 distance</small></div></div>`:'<div class="empty">No target-class scenario was found under the current search constraints.</div>'}
+        <div class="table-wrap"><table><thead><tr><th>Feature</th><th>Original</th><th>Support + stability</th><th>Change</th><th>Balanced minimax</th><th>Change</th></tr></thead><tbody>${d.features.map((f,i)=>`<tr class="${cf&&Math.abs(cf.values[i]-c.values[i])>1e-8?"result-highlight":""}"><td>${esc(f.label)} ${f.locked?'<span class="locked">· locked</span>':""}</td><td>${val(c.values[i])}</td><td>${cf?val(cf.values[i]):"—"}</td><td>${cf?signed(cf.values[i]-c.values[i]):"—"}</td><td>${cf?val(comparison.balanced.values[i]):"—"}</td><td>${cf?signed(comparison.balanced.values[i]-c.values[i]):"—"}</td></tr>`).join("")}</tbody></table></div>
+        <p class="caption">${cf?cf.candidates.toLocaleString()+" valid candidate evaluations; "+comparison.shortlist_size+" distinct candidates rescored with training-support and target-retention terms.":"No valid candidate returned; absence is not proof of impossibility."}</p>
+        ${comparison.baseline? `<div class="table-wrap"><table><thead><tr><th>Comparison</th><th>Proximity baseline</th><th>Support + stability</th><th>Balanced minimax</th></tr></thead><tbody>
+        <tr><td>Standardized distance</td><td>${fmt(comparison.baseline.distance)}</td><td>${fmt(cf.distance)}</td><td>${fmt(comparison.balanced.distance)}</td></tr>
+        <tr><td>Modified features</td><td>${comparison.baseline.changed}</td><td>${cf.changed}</td><td>${comparison.balanced.changed}</td></tr>
+        <tr><td>Nearest target support distance</td><td>${fmt(comparison.baseline.support_distance)}</td><td>${fmt(cf.support_distance)}</td><td>${fmt(comparison.balanced.support_distance)}</td></tr>
+        <tr><td>Target retained after perturbations</td><td>${pct(comparison.baseline.target_retention)}</td><td>${pct(cf.target_retention)}</td><td>${pct(comparison.balanced.target_retention)}</td></tr>
+        <tr><td>Target retained in separate stress grid</td><td>${pct(comparison.baseline.stress_retention)}</td><td>${pct(cf.stress_retention)}</td><td>${pct(comparison.balanced.stress_retention)}</td></tr>
+        <tr><td>Joint stress retention (±0.15/0.30 SD)</td>${["baseline","enhanced","balanced"].map(k=>`<td>${pct(comparison[k].joint_retention)}</td>`).join("")}</tr>
+        <tr><td>Worst normalized shortlist regret</td>${["baseline","enhanced","balanced"].map(k=>`<td>${fmt(comparison[k].max_regret)}</td>`).join("")}</tr></tbody></table></div>
+        <p class="caption">Lower distance indicates closer recorded training support, not physiological plausibility. Perturbation retention uses ±0.10 training SD axis changes; the separate stress grid uses ±0.20 SD paired-axis changes, excluded from ranking. Improved retention can increase proximity cost. The balanced alternative minimizes maximum normalized regret within the shortlist, not clinical risk. The JSON contains all three complete candidates.</p>`:""}
+      </article><div class="controls"><button class="button secondary" id="case-export">↓ Export case analysis</button></div>`;
+    $("target-run").onclick=()=>{state.target=Number($("target").value);loadCase();};
+    $("case-export").onclick=()=>downloadJSON(`xaihealth-${state.task}-case-${c.index+1}.json`,{task:d.task,seed:d.seed,cohort:d.n,model:state.model,data_fingerprint:d.fingerprint,version:d.version,analysis:c});
+    $("case-status").textContent="Analysis complete.";
+  }catch(e){
+    if(req===state.caseRequest&&$("case-status")){
+      $("case-status").textContent=e.message;
+      $("case-results").className="";
+      $("case-results").innerHTML='<div class="error-box">'+esc(e.message)+'</div>';
+    }
+  }
+}
+function downloadJSON(name,data){download(name,JSON.stringify(data,null,2),"application/json");}
+function download(name,text,type){
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const link=document.createElement("a");link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function audit(){
+ const r=focused(),m=r.metrics,d=state.data,a=r.audit,u=r.reliability,f=r.confidence_audit;
+ return `<div class="cards">${metric("Top-label ECE",fmt(m.ece),"Lower is better")}${metric("Brier score",fmt(m.brier),"Sum over class errors")}${metric("Log loss",fmt(m.log_loss),"Lower is better")}${metric("Accuracy gap",pct(a.accuracy_gap),"Fictional group difference")}</div>
+ <div class="grid2"><article class="card">${header("Reliability diagram","Mean confidence vs observed accuracy","Held-out test")}
+   <canvas class="chart" id="calibration" role="img" aria-label="Reliability diagram with diagonal perfect calibration reference and observed confidence bins"></canvas>
+   <p class="caption">Points sized by bin support. The dashed diagonal represents ideal top-label calibration; small bins can be noisy.</p>
+ </article><article class="card">${header("Calibration bins","Nonempty confidence intervals")}
+ <div class="table-wrap"><table><thead><tr><th>Confidence bin</th><th>n</th><th>Mean score</th><th>Accuracy</th></tr></thead><tbody>${m.calibration.filter(x=>x.count).map(x=>`<tr><td>${Math.round(x.lower*100)}–${Math.round(x.upper*100)}%</td><td>${x.count}</td><td>${pct(x.confidence)}</td><td>${pct(x.accuracy)}</td></tr>`).join("")}</tbody></table></div></article></div>
+ <article class="card spaced">${header("Prediction-set reliability","Separate conformal score calibration · empirical coverage")}
+   <div class="small-stats four"><div><b>${pct(u.coverage)}</b><small>Observed coverage</small></div><div><b>${fmt(u.mean_set_size)}</b><small>Mean set size</small></div><div><b>${pct(u.singleton_rate)}</b><small>Singleton rate</small></div><div><b>${pct(u.empty_rate)}</b><small>Empty sets</small></div></div>
+   <p class="caption">Nominal coverage: 90%; calibration size: ${u.calibration_count}; descriptive Wilson interval: ${u.coverage_interval.map(pct).join("–")}. ${esc(u.note)}</p>
+   <div class="table-wrap"><table><thead><tr><th>Class</th><th>Held-out n</th><th>Empirical coverage</th></tr></thead><tbody>${u.class_coverage.map((v,i)=>`<tr><td>${esc(d.labels[i])}</td><td>${v.support}</td><td>${v.coverage===null?"—":pct(v.coverage)}</td></tr>`).join("")}</tbody></table></div>
+ </article>
+ <article class="card spaced">${header("Selective prediction","Fixed confidence thresholds · coverage and observed error")}
+   <div class="table-wrap"><table><thead><tr><th>Confidence threshold</th><th>Accepted n</th><th>Accepted fraction</th><th>Error among accepted</th></tr></thead><tbody>${u.risk_coverage.map(v=>`<tr><td>${pct(v.threshold)}</td><td>${v.accepted}</td><td>${pct(v.coverage)}</td><td>${v.risk===null?"—":pct(v.risk)}</td></tr>`).join("")}</tbody></table></div><p class="caption">Descriptive held-out diagnostic; threshold selection is not a deployment or clinical policy.</p>
+ </article>
+ <article class="card spaced">${header("Low-confidence flag audit","Fixed scores below 65%, margin below 15%, or non-agreeing singleton")}
+  <div class="small-stats four"><div><b>${f.accepted}/${f.support}</b><small>Not flagged</small></div><div><b>${optionalPct(f.overall_error)}</b><small>All-row error</small></div><div><b>${optionalPct(f.accepted_error)}</b><small>Not-flagged error</small></div><div><b>${optionalPct(f.error_capture)}</b><small>Errors flagged</small></div></div>
+  <p class="caption">Confidence-only 65% comparison: ${f.confidence_only.accepted} retained, ${optionalPct(f.confidence_only.accepted_error)} error among retained. Blank ratios indicate unavailable denominators.</p>
+  <div class="table-wrap"><table><thead><tr><th>Flag reason (overlap allowed)</th><th>Count</th></tr></thead><tbody>${Object.entries(f.reason_counts).map(([k,v])=>`<tr><td>${esc(k.replaceAll("_"," "))}</td><td>${v}</td></tr>`).join("")}</tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Recorded class</th><th>n</th><th>Not flagged</th><th>Not-flagged error</th><th>Flagged error</th></tr></thead><tbody>${f.by_class.map((v,i)=>`<tr><td>${esc(d.labels[i])}</td><td>${v.support}</td><td>${v.accepted}</td><td>${optionalPct(v.accepted_error)}</td><td>${optionalPct(v.flagged_error)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="caption">${esc(f.note)} Lower retained error may reflect discarding difficult records.</p>
+ </article>
+  <article class="card">${header("Subgroup audit","Fictional Group A/B · not protected demographic groups")}
+  <div class="table-wrap"><table><thead><tr><th>Group</th><th>n</th><th>Accuracy</th><th>Macro F1</th><th>Mean confidence</th>${d.labels.map(l=>"<th>"+esc(l)+" recall (n)</th>").join("")}</tr></thead><tbody>${a.groups.map(g=>`<tr><td>${g.group}</td><td>${g.count}</td><td>${pct(g.accuracy)}</td><td>${fmt(g.macro_f1)}</td><td>${pct(g.mean_confidence)}</td>${g.class_recall.map((v,i)=>`<td>${v===null?"—":pct(v)} (${g.class_support[i]})</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="caption">${esc(a.note)} No uncertainty interval or formal equivalence test is included.</p>
+ </article>`;
+}
+function chart(){
+ const c=$("calibration");if(!c||!state.data)return;
+ const dpi=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ if(w<40)return;c.width=w*dpi;c.height=h*dpi;const ctx=c.getContext("2d");ctx.scale(dpi,dpi);
+ const left=41,right=w-14,top=13,bottom=h-30;const x=v=>left+v*(right-left),y=v=>bottom-v*(bottom-top);
+ ctx.font="10px system-ui";ctx.fillStyle="#647b79";ctx.strokeStyle="#e1e9e8";
+ for(let i=0;i<=5;i++){const v=i/5;ctx.beginPath();ctx.moveTo(left,y(v));ctx.lineTo(right,y(v));ctx.stroke();ctx.fillText((v*100).toFixed(0)+"%",3,y(v)+3);ctx.fillText((v*100).toFixed(0)+"%",x(v)-9,bottom+15);}
+ ctx.setLineDash([5,5]);ctx.strokeStyle="#a4b9b8";ctx.beginPath();ctx.moveTo(x(0),y(0));ctx.lineTo(x(1),y(1));ctx.stroke();ctx.setLineDash([]);
+ const bins=focused().metrics.calibration.filter(b=>b.count);
+ ctx.strokeStyle="#087f78";ctx.lineWidth=2;ctx.beginPath();bins.forEach((b,i)=>i?ctx.lineTo(x(b.confidence),y(b.accuracy)):ctx.moveTo(x(b.confidence),y(b.accuracy)));ctx.stroke();
+ for(const b of bins){ctx.beginPath();ctx.arc(x(b.confidence),y(b.accuracy),Math.min(9,3+Math.sqrt(b.count)/2),0,2*Math.PI);ctx.fillStyle="#087f78";ctx.fill();ctx.strokeStyle="white";ctx.stroke();}
+ ctx.fillStyle="#647b79";ctx.textAlign="center";ctx.fillText("Mean confidence",w/2,h-3);
+}
+function methods(){
+ const d=state.data;
+ return `<div class="grid2"><article class="card">${header("Research foundation","Research themes informing the prototype")}
+ <ul class="method-list"><li><b>Thyroid classification and explainability</b><p>Alam et al., IEEE Access (2026), <em>Enhancing Thyroid Disease Diagnosis With Machine Learning and Counterfactual Explainable AI</em>. <a href="https://doi.org/10.1109/ACCESS.2026.3663497" target="_blank" rel="noopener">DOI</a>. Research themes include UCI-based thyroid classification, model evaluation and explainable AI. XAIHealth Analytics explores these themes through its own simulated experiments and historical-data benchmarks.</p></li>
+ <li><b>Oncology outcome modeling</b><p>Hossain et al., <em>Predicting Cancer Treatment Outcomes Using Machine Learning Enabled Clinical Decision Support Systems</em>, <em>Digital Health</em>, 12 (2026), 20552076261470185. <a href="https://doi.org/10.1177/20552076261470185" target="_blank" rel="noopener">DOI: 10.1177/20552076261470185</a>. This published scoping review informs research on predictive analytics, outcome modeling and explainable clinical decision-support methods. XAIHealth Analytics explores these themes through its own experimental modeling environment.</p></li></ul></article>
+ <article class="card">${header("Experiment protocol","Reproducibility and methodological boundaries")}
+ <ul class="method-list"><li><b>Data generation</b><p>Seeded simulated observations, arbitrary dimensionless features and labels. No clinical data or patient identifiable information.</p></li><li><b>Model evaluation</b><p>Stratified approximately 60/15/25 train, calibration and held-out test partition. Calibration is split into disjoint temperature-fit and conformal-score subsets. Test metrics are descriptive.</p></li><li><b>Explainability</b><p>Exact reference Shapley probabilities; finite constrained counterfactual comparison with support/stability and normalized minimax compromise ranking. Fixed low-confidence flags and paired model disagreement provide descriptive audits. Neither is a causal explanation.</p></li></ul></article></div>
+ <div class="grid2"><article class="card">${header("Reproducibility record","Current experiment fingerprint")}
+ <div class="small-stats"><div><b>${d.seed}</b><small>Seed</small></div><div><b>${d.n}</b><small>Cohort</small></div><div><b>${d.test_count}</b><small>Test records</small></div></div><span class="hash">${d.fingerprint}</span><p class="caption">FNV-1a 64-bit dataset identifier over canonical generated observations (non-cryptographic). Export the experiment JSON and retain the associated software version.</p></article>
+ <article class="card">${header("Research resources","Technical documentation and research records")}
+ <ul class="method-list"><li><b>Software resources</b><p>Source code, automated tests, build instructions and user manual.</p></li><li><b>Research records</b><p>Simulation and historical-data benchmarks, experiment protocols, reproducibility records and data attribution.</p></li></ul></article></div>`;
+}
+function benchmark(){
+ const b=globalThis.XAIResearchResults;
+ if(!b)return '<div class="empty">Research benchmark data are not loaded. Run the benchmark script and rebuild.</div>';
+ const names={thyroid:"Synthetic thyroid",oncology:"Synthetic oncology",uci_new_thyroid:"UCI thyroid (215)",uci_breast_recurrence:"UCI recurrence (286)"};
+ return `<article class="card spaced">${header("Actual retrospective and simulation benchmark","Five new fixed seeds (101–505) · internal evaluation · no patient-level values displayed")}
+ <div class="callout">Historical UCI data were used in separate new fits, not to validate the synthetic model. The breast dataset predicts recorded recurrence/no recurrence, not a treatment effect. Independent clinical validation is not established.</div>
+ <div class="small-stats"><div><b>${b.model_runs}</b><small>Model fits</small></div><div><b>${b.paired_counterfactual_attempts}</b><small>Scenario attempts</small></div><div><b>2</b><small>Public licensed datasets</small></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Cohort</th><th>Model</th><th>Macro F1</th><th>AUC</th><th>Set coverage</th><th>Mean size</th></tr></thead><tbody>${b.summary.map(r=>`<tr><td>${esc(names[r.dataset])}</td><td>${esc(r.model.toUpperCase())}</td><td>${fmt(r.macro_f1)}</td><td>${fmt(r.auc)}</td><td>${pct(r.coverage)}</td><td>${fmt(r.mean_set_size)}</td></tr>`).join("")}</tbody></table></div>
+ </article><article class="card spaced">${header("Paired counterfactual comparison","Aggregate target-support and stability analysis")}
+ <div class="table-wrap"><table><thead><tr><th>Cohort</th><th>Feasible / attempted</th><th>Baseline stability</th><th>Enhanced stability</th><th>Balanced joint stress</th><th>SSRC joint stress</th><th>Balanced max regret</th><th>SSRC max regret</th></tr></thead><tbody>${b.counterfactual_summary.map(r=>`<tr><td>${esc(names[r.dataset])}</td><td>${r.feasible}/${r.attempted}</td><td>${r.baseline_retention===null?"—":pct(r.baseline_retention)}</td><td>${r.enhanced_retention===null?"—":pct(r.enhanced_retention)}</td><td>${optionalPct(r.balanced_joint)}</td><td>${optionalPct(r.enhanced_joint)}</td><td>${r.balanced_regret===null?"—":fmt(r.balanced_regret)}</td><td>${r.enhanced_regret===null?"—":fmt(r.enhanced_regret)}</td></tr>`).join("")}</tbody></table></div>
+ <p class="caption">Finite shortlist, fixed ranking weights. The recurrence dataset has categorical features; no numerical-coordinate scenarios were applied to it. Lower support distance does not prove medical plausibility.</p>
+ <p class="caption">Sources: UCI Thyroid Disease, DOI 10.24432/C5D010; UCI Breast Cancer, DOI 10.24432/C51P4M; CC BY 4.0. Complete method, logs, dataset provenance and aggregate results are in the release package.</p>
+ </article>
+ <article class="card spaced">${header("Research flag benchmark","Pooled counts across dependent repeated splits · descriptive only")}
+ <div class="table-wrap"><table><thead><tr><th>Cohort / model</th><th>Not flagged</th><th>All error</th><th>Not-flagged error</th><th>Errors flagged</th><th>Confidence-only error</th></tr></thead><tbody>${b.confidence_summary.map(r=>`<tr><td>${esc(names[r.dataset])} · ${esc(r.model.toUpperCase())}</td><td>${optionalPct(r.accepted_fraction)}</td><td>${optionalPct(r.overall_error)}</td><td>${optionalPct(r.accepted_error)}</td><td>${optionalPct(r.error_capture)}</td><td>${optionalPct(r.confidence_only_error)}</td></tr>`).join("")}</tbody></table></div><p class="caption">Not flagged can be rare; retained error is conditional, not a global performance improvement. Repeated public records are not independent.</p></article>
+ <article class="card spaced">${header("Paired classifier benchmark","Across-seed mean paired test differences (A minus B)")}
+ <div class="table-wrap"><table><thead><tr><th>Cohort</th><th>Pair</th><th>Accuracy Δ</th><th>Disagreement</th><th>Brier Δ</th></tr></thead><tbody>${b.paired_model_summary.map(r=>`<tr><td>${esc(names[r.dataset])}</td><td>${esc(r.a.toUpperCase())} / ${esc(r.b.toUpperCase())}</td><td>${signed(r.mean_accuracy_delta)}</td><td>${pct(r.mean_disagreement)}</td><td>${signed(r.mean_brier_delta)}</td></tr>`).join("")}</tbody></table></div></article>
+ <div class="controls"><button id="research-export" class="button secondary">↓ Export benchmark summary</button></div>`;
+}
+function render(){
+ if(!state.data)return;
+ state.caseRequest++;
+ if(state.tab==="overview")$("panel").innerHTML=overview();
+ if(state.tab==="explain"){
+   $("panel").innerHTML=explain();
+   $("caseform").onsubmit=e=>{e.preventDefault();state.index=Number($("case-index").value)-1;state.target=null;loadCase();};
+   loadCase();
+ }
+ if(state.tab==="audit"){$("panel").innerHTML=audit();requestAnimationFrame(chart);}
+ if(state.tab==="methods")$("panel").innerHTML=methods();
+ if(state.tab==="benchmark"){$("panel").innerHTML=benchmark();if($("research-export"))$("research-export").onclick=()=>downloadJSON("xaihealth-research-benchmark.json",globalThis.XAIResearchResults);}
+}
+document.querySelectorAll(".module").forEach(b=>b.onclick=()=>{if(state.task!==b.dataset.task){state.task=b.dataset.task;state.tab="overview";active();load();}});
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;active();render();});
+$("experiment-form").onsubmit=e=>{e.preventDefault();state.seed=Number($("seed").value);state.n=Number($("cohort").value);load();};
+$("model").onchange=()=>{state.model=$("model").value;state.target=null;render();};
+window.addEventListener("resize",()=>{if(state.tab==="audit")chart();});
+$("export").onclick=()=>{
+  if(state.data)downloadJSON(`xaihealth-${state.task}-seed${state.seed}-n${state.n}.json`,state.data);
+};
+$("export-csv").onclick=()=>{
+  if(!state.data)return;
+  const d=state.data,keys=["accuracy","balanced_accuracy","macro_f1","roc_auc","brier","log_loss","ece"];
+  const lines=[["version","task","seed","cohort","model","temperature",...keys].join(",")];
+  for(const [id,result] of Object.entries(d.results))lines.push([d.version,d.task,d.seed,d.n,id,result.temperature,...keys.map(k=>result.metrics[k])].join(","));
+  download(`xaihealth-${state.task}-seed${state.seed}-n${state.n}.csv`,lines.join("\n")+"\n","text/csv");
+};
+active();load();
