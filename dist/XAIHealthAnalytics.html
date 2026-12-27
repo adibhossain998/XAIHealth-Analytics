@@ -1,0 +1,2070 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAIHealth Analytics | Research Studio</title>
+<style>
+:root{
+  --bg:#f3f6f7;
+  --paper:#fff;
+  --ink:#152829;
+  --muted:#627678;
+  --line:#e0e9e8;
+  --teal:#087f78;
+  --teal-deep:#075b55;
+  --pale:#e4f4f0;
+  --nav:#102e31;
+  --gold:#a26a20;
+  --blue:#497a9c;
+  --red:#b25a46;
+  --shadow:0 2px 8px #18333408}
+
+*{
+  box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink)}
+button,input,select{
+  font:inherit}
+button,a,input,select{
+  outline-offset:3px}
+button{
+  cursor:pointer}
+a{
+  color:var(--teal-deep)}
+.shell{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:248px minmax(0,1fr)}
+.sidebar{
+  position:sticky;
+  top:0;
+  height:100vh;
+  background:var(--nav);
+  color:#d0e0e0;
+  padding:26px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:7px}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 7px 30px;
+  color:white;
+  font-size:18px;
+  line-height:1.12;
+  font-weight:650;
+  letter-spacing:-.5px}
+.brand strong{
+  font-weight:350;
+  color:#c2eae5}
+.brand small{
+  display:block;
+  font-size:9px;
+  letter-spacing:2.1px;
+  color:#8cb4b4;
+  margin-top:8px;
+  font-weight:650}
+.brandmark{
+  width:36px;
+  height:36px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  transform:rotate(-8deg)}
+.brandmark span{
+  border-radius:7px;
+  background:#65d5bc}
+.brandmark span:nth-child(2){
+  opacity:.55}
+.brandmark span:nth-child(3){
+  opacity:.7}
+.brandmark span:nth-child(4){
+  background:#e5f5ee}
+
+.sideheading{
+  font-size:10px;
+  color:#8baeb0;
+  font-weight:700;
+  letter-spacing:1.2px;
+  padding:0 10px 5px}
+.section{
+  margin-top:29px}
+.module,.nav{
+  color:#c8dddd;
+  background:transparent;
+  text-align:left;
+  border:1px solid transparent;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 10px;
+  font-weight:550;
+  min-height:44px}
+.module small{
+  font-size:11px;
+  color:#8fb2b4;
+  font-weight:400;
+  display:block;
+  white-space:nowrap}
+.moduleicon{
+  font-size:22px;
+  width:26px;
+  flex:none;
+  color:#8ed8cc}
+.module.active{
+  background:#275155;
+  border-color:#366166;
+  color:white}
+.module:hover,.nav:hover{
+  background:#24474b}
+.nav.active{
+  background:#1a4548;
+  color:#9ff0df}
+.nav span{
+  width:20px;
+  font-size:18px;
+  line-height:1;
+  color:#8ac6bf}
+.sidefoot{
+  margin-top:auto;
+  border-top:1px solid #365255;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:20px 8px 0;
+  font-size:11px}
+.sidefoot small{
+  display:block;
+  color:#87a5a7;
+  margin-top:4px}
+
+.statusdot{
+  display:inline-block;
+  flex:none;
+  border-radius:50%;
+  width:8px;
+  height:8px;
+  background:#48ba9a;
+  box-shadow:0 0 0 4px #48ba9a24}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  padding:19px 32px;
+  background:#fff;
+  border-bottom:1px solid var(--line)}
+.breadcrumb{
+  color:var(--muted);
+  font-size:13px}
+.breadcrumb span{
+  color:#acbaba;
+  margin:0 8px}
+.breadcrumb b{
+  color:var(--ink);
+  font-weight:650}
+.tag{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  background:var(--pale);
+  color:var(--teal-deep);
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:650}
+.content{
+  padding:24px 32px 12px;
+  max-width:1550px;
+  margin:auto}
+.notice{
+  border:1px solid #ebddbd;
+  background:#fff9ed;
+  color:#785521;
+  border-radius:9px;
+  padding:11px 15px;
+  font-size:12px}
+.heading{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:16px;
+  margin:26px 0 20px}
+.eyebrow{
+  font-size:11px;
+  letter-spacing:1.55px;
+  font-weight:750;
+  color:var(--teal);
+  margin-bottom:6px}
+h1{
+  font-size:clamp(25px,3vw,36px);
+  line-height:1.15;
+  letter-spacing:-1.1px;
+  margin:0 0 6px;
+  color:#123c3c}
+h2{
+  font-size:17px;
+  letter-spacing:-.2px;
+  margin:0}
+h3{
+  font-size:15px;
+  margin:0}
+p{
+  margin:4px 0;
+  color:var(--muted)}
+.heading p{
+  font-size:13px}
+.button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:40px;
+  padding:9px 15px;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:650;
+  border:1px solid transparent;
+  white-space:nowrap}
+.primary{
+  background:var(--teal);
+  color:white;
+  box-shadow:var(--shadow)}
+.primary:hover{
+  background:var(--teal-deep)}
+.secondary{
+  background:white;
+  border-color:#d0dfdd;
+  color:var(--teal-deep)}
+.secondary:hover{
+  background:var(--pale)}
+button:disabled{
+  opacity:.55;
+  cursor:wait}
+.toolbar{
+  padding:16px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  display:flex;
+  align-items:end;
+  gap:14px;
+  box-shadow:var(--shadow)}
+.field{
+  flex:1;
+  min-width:104px}
+.field.model{
+  flex:1.35}
+.field label{
+  display:block;
+  margin-bottom:7px;
+  font-size:11px;
+  color:var(--muted);
+  font-weight:650}
+.field input,.field select{
+  width:100%;
+  min-height:39px;
+  border:1px solid #d7e3e1;
+  background:#fcfefd;
+  color:var(--ink);
+  border-radius:7px;
+  padding:8px 10px}
+.field input:focus,.field select:focus{
+  border-color:var(--teal)}
+.live-status{
+  min-height:35px;
+  padding:9px 2px;
+  color:var(--muted);
+  font-size:12px}
+.live-status.error{
+  color:#9c422e}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+  margin-bottom:16px}
+.card,.metric{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  min-width:0}
+.metric{
+  padding:16px 18px;
+  position:relative}
+.metric label{
+  display:block;
+  line-height:1.4;
+  font-weight:600;
+  font-size:12px;
+  color:var(--muted)}
+.metric strong{
+  display:block;
+  font-size:29px;
+  letter-spacing:-1px;
+  color:#164a47;
+  margin:5px 0;
+  font-variant-numeric:tabular-nums}
+.metric small{
+  display:block;
+  font-size:11px;
+  color:var(--muted)}
+.grid2{
+  display:grid;
+  grid-template-columns:1.05fr 1fr;
+  gap:16px;
+  margin-bottom:16px}
+.card{
+  padding:20px}
+.cardhead{
+  display:flex;
+  justify-content:space-between;
+  align-items:start;
+  gap:10px;
+  margin-bottom:18px}
+.cardhead p{
+  font-size:12px}
+.pill{
+  font-size:10px;
+  font-weight:700;
+  color:#0b746a;
+  background:var(--pale);
+  border-radius:20px;
+  padding:4px 8px;
+  white-space:nowrap}
+.bar-row{
+  margin:16px 0}
+.bar-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  font-size:12px;
+  gap:8px}
+.bar-top b{
+  font-variant-numeric:tabular-nums;
+  font-size:13px}
+.track{
+  height:9px;
+  background:#e9efef;
+  margin-top:8px;
+  border-radius:10px;
+  overflow:hidden}
+.fill{
+  background:#88a7a6;
+  border-radius:10px;
+  height:100%}
+.fill.focus{
+  background:var(--teal)}
+.cohort-strip{
+  height:16px;
+  display:flex;
+  overflow:hidden;
+  border-radius:7px;
+  margin:16px 0 12px}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  color:var(--muted);
+  font-size:11px}
+.legend span{
+  display:flex;
+  align-items:center;
+  gap:5px}
+.legend i{
+  width:9px;
+  height:9px;
+  border-radius:3px;
+  display:inline-block}
+.small-stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:18px}
+.small-stats div{
+  padding:10px;
+  background:#f3f7f7;
+  border-radius:7px}
+.small-stats b{
+  display:block;
+  font-size:18px;
+  color:#17463f}
+.small-stats small{
+  color:var(--muted);
+  font-size:11px}
+.table-wrap{
+  overflow:auto}
+table{
+  border-collapse:collapse;
+  width:100%;
+  font-size:12px;
+  text-align:left}
+th{
+  font-size:11px;
+  font-weight:650;
+  color:var(--muted);
+  padding:10px 9px;
+  background:#f4f7f7;
+  white-space:nowrap}
+td{
+  padding:11px 9px;
+  border-bottom:1px solid #ecf1f0;
+  font-variant-numeric:tabular-nums}
+tr:last-child td{
+  border-bottom:0}
+.selected-row td:first-child{
+  font-weight:700;
+  color:var(--teal-deep)}
+.selected-row{
+  background:#f5fbf8}
+.matrix-table{
+  text-align:center;
+  table-layout:fixed}
+.matrix-table th{
+  white-space:normal;
+  font-size:10px;
+  overflow-wrap:anywhere}
+.matrix-table td{
+  padding:12px 6px;
+  font-weight:650;
+  border:2px solid white;
+  border-radius:7px}
+.matrix-table td:first-child{
+  text-align:left;
+  font-size:11px;
+  color:var(--muted);
+  background:#f4f7f7}
+.chart{
+  width:100%;
+  height:225px;
+  display:block}
+.caption{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:10px;
+  line-height:1.5}
+.callout{
+  border-left:3px solid var(--teal);
+  background:#eef7f5;
+  padding:12px 15px;
+  border-radius:5px;
+  font-size:12px;
+  color:#315f5b;
+  margin:12px 0}
+.controls{
+  display:flex;
+  gap:14px;
+  align-items:end;
+  flex-wrap:wrap}
+.controls .field{
+  max-width:245px}
+.score{
+  font-size:30px;
+  color:var(--teal-deep);
+  letter-spacing:-1px;
+  font-weight:680}
+.score-label{
+  font-size:12px;
+  color:var(--muted)}
+.prob{
+  display:grid;
+  grid-template-columns:minmax(100px,1fr) 1.2fr 54px;
+  align-items:center;
+  gap:10px;
+  margin:10px 0;
+  font-size:12px}
+.prob .track{
+  margin:0}
+.prob b{
+  text-align:right;
+  font-variant-numeric:tabular-nums}
+.attr{
+  display:grid;
+  grid-template-columns:minmax(110px,1fr) 1.5fr 60px;
+  align-items:center;
+  gap:10px;
+  margin:12px 0;
+  font-size:12px}
+.diverging{
+  height:18px;
+  position:relative;
+  background:linear-gradient(to right,#f2f5f5 49.8%,#a9b9b9 49.8%,#a9b9b9 50.2%,#f2f5f5 50.2%);
+  border-radius:4px}
+.diverging i{
+  position:absolute;
+  height:12px;
+  top:3px;
+  border-radius:3px}
+.diverging .pos{
+  background:var(--teal);
+  left:50%}
+.diverging .neg{
+  background:#bd806b;
+  right:50%}
+.attr b{
+  text-align:right;
+  font-variant-numeric:tabular-nums}
+.locked{
+  color:var(--muted);
+  font-size:10px}
+.result-highlight{
+  color:var(--teal-deep);
+  background:#eef8f3;
+  font-weight:650}
+.method-list{
+  padding:0;
+  margin:0;
+  list-style:none}
+.method-list li{
+  border-bottom:1px solid var(--line);
+  padding:12px 0}
+.method-list li:last-child{
+  border:0}
+.method-list b{
+  display:block;
+  margin-bottom:3px}
+.method-list p{
+  font-size:13px;
+  line-height:1.55}
+.hash{
+  font:11px ui-monospace,monospace;
+  overflow-wrap:anywhere;
+  display:block;
+  padding:12px;
+  background:#f3f7f7;
+  border-radius:6px;
+  margin:9px 0}
+.spaced{
+  margin-bottom:16px}
+footer{
+  padding:24px 0 12px;
+  color:#7e9290;
+  font-size:11px;
+  text-align:center}
+.loading{
+  min-height:210px;
+  display:grid;
+  place-items:center;
+  color:var(--muted)}
+.empty{
+  padding:24px;
+  color:var(--muted);
+  text-align:center;
+  background:#f6f9f8;
+  border-radius:8px}
+.error-box{
+  padding:18px;
+  background:#fff1ec;
+  color:#904832;
+  border-radius:8px}
+.muted{
+  color:var(--muted)}
+
+@media(max-width:1100px){
+  .shell{
+  grid-template-columns:220px minmax(0,1fr)}
+.content{
+  padding:20px}
+.topbar{
+  padding:16px 20px}
+.cards{
+  grid-template-columns:repeat(2,1fr)}
+.grid2{
+  grid-template-columns:1fr}
+.toolbar{
+  flex-wrap:wrap}
+.toolbar .button{
+  flex:1}
+.brand{
+  font-size:16px}
+}
+
+@media(max-width:690px){
+  .shell{
+  display:block}
+.sidebar{
+  height:auto;
+  position:static;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  padding:13px;
+  gap:5px}
+.brand{
+  grid-column:1/-1;
+  padding:4px 5px 13px}
+.sideheading{
+  grid-column:1/-1;
+  margin:5px 0 0;
+  padding:4px}
+.sidefoot{
+  display:none}
+.module{
+  padding:8px;
+  gap:6px}
+.module small{
+  white-space:normal}
+.nav{
+  font-size:12px;
+  padding:8px}
+.topbar{
+  padding:12px;
+  flex-wrap:wrap}
+.content{
+  padding:12px}
+.heading{
+  align-items:start;
+  flex-direction:column;
+  gap:12px}
+.heading h1{
+  font-size:27px}
+.toolbar{
+  gap:10px}
+.field{
+  min-width:100px}
+.field.model{
+  flex-basis:55%}
+.metric{
+  padding:13px}
+.metric strong{
+  font-size:25px}
+.card{
+  padding:15px}
+.prob,.attr{
+  grid-template-columns:105px 1fr 48px}
+.tag{
+  font-size:10px}
+}
+
+
+.export-actions {display:flex; gap:8px; flex-wrap:wrap;}
+.small-stats.four {grid-template-columns:repeat(4,minmax(0,1fr));}
+.button:disabled {pointer-events:none; opacity:.5;}
+@media(max-width:690px){.small-stats.four {grid-template-columns:repeat(2,1fr);}}
+
+</style>
+
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark"><span></span><span></span><span></span><span></span></div><div>XAIHealth <strong>Analytics</strong><small>RESEARCH STUDIO</small></div></div>
+    <div class="sideheading">RESEARCH MODULES</div>
+    <button class="module active" data-task="thyroid"><span class="moduleicon">◈</span><span>Thyroid patterns<small>Multiclass classification</small></span></button>
+    <button class="module" data-task="oncology"><span class="moduleicon">✳</span><span>Oncology outcomes<small>Fixed-horizon response</small></span></button>
+    <div class="sideheading section">WORKSPACE</div>
+    <button class="nav active" data-tab="overview"><span>▦</span> Experiment overview</button>
+    <button class="nav" data-tab="explain"><span>◇</span> Explanation lab</button>
+    <button class="nav" data-tab="audit"><span>≋</span> Reliability &amp; audit</button>
+    <button class="nav" data-tab="benchmark"><span>◫</span> Research benchmark</button>
+    <button class="nav" data-tab="methods"><span>▤</span> Methods &amp; evidence</button>
+    <div class="sidefoot"><div class="statusdot"></div><div><b>Local research workspace</b><small>Offline research studio</small></div></div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="breadcrumb">Research studio <span>/</span> <b id="crumb">Experiment overview</b></div><div class="tag"><span class="statusdot"></span>Synthetic interactive data</div></header>
+    <div class="content">
+      <div class="notice"><b>Research use only.</b> Interactive case analysis uses fictional observations. Research benchmark reports historical public data in aggregate. Not a diagnostic, prognostic, or treatment decision tool.</div>
+      <section class="heading"><div><div class="eyebrow" id="task-type">THYROID RESEARCH</div><h1 id="title">Thyroid pattern classification</h1><p id="description">Three-class classification of simulated thyroid laboratory patterns.</p></div><div class="export-actions"><button class="button secondary" id="export" type="button" disabled>↓ Export JSON</button><button class="button secondary" id="export-csv" type="button" disabled>↓ Export CSV</button></div></section>
+      <form class="toolbar" id="experiment-form">
+        <div class="field"><label for="seed">Random seed</label><input type="number" id="seed" value="42" min="0" max="100000" required></div>
+        <div class="field"><label for="cohort">Synthetic cohort</label><select id="cohort"><option value="600">600 records</option><option value="1200" selected>1,200 records</option><option value="2400">2,400 records</option></select></div>
+        <div class="field model"><label for="model">Model in focus</label><select id="model"><option value="rf">Random forest</option><option value="lr">Logistic regression</option><option value="et">Extra trees</option></select></div>
+        <button class="button primary" id="run" type="submit">Run experiment <span>→</span></button>
+      </form>
+      <div id="live-status" role="status" class="live-status">Initializing the offline research engine…</div>
+      <div id="panel" aria-live="polite"></div>
+      <footer>XAIHealth Analytics · Research use only · See Methods & Evidence for research resources.</footer>
+    </div>
+  </main>
+</div>
+<script>
+/* XAIHealth Analytics portable engine v1.0.3
+   Standalone, dependency-free synthetic research implementation.
+   No patient data, clinical thresholds or treatment recommendations. */
+(function(root) {
+  "use strict";
+  const VERSION = "1.0.3";
+  const MODEL_NAMES = {lr:"Logistic regression",rf:"Random forest",et:"Extra trees"};
+  const MODEL_KEYS = Object.keys(MODEL_NAMES);
+  const feature=(key,label,locked=false)=>({key,label,locked});
+  const TASKS = {
+    thyroid:{
+      title:"Thyroid pattern classification",description:"Three-class classification of simulated thyroid laboratory patterns.",
+      labels:["Reference-like","Hypo-like","Hyper-like"],
+      features:[feature("age_index","Age index",true),feature("tsh_index","TSH-like index"),
+        feature("fti_index","FTI-like index"),feature("t3_index","T3-like index"),feature("t4_index","T4-like index")]
+    },
+    oncology:{
+      title:"Oncology outcome modeling",description:"Binary prediction of a simulated fixed-horizon response endpoint.",
+      labels:["No response","Response"],
+      features:[feature("age_index","Age index",true),feature("burden_index","Burden index",true),
+        feature("marker_index","Marker index"),feature("reserve_index","Reserve index"),feature("signal_index","Response signal index")]
+    }
+  };
+  const sum=xs=>xs.reduce((a,b)=>a+b,0);
+  const mean=xs=>xs.length?sum(xs)/xs.length:0;
+  const argmax=xs=>xs.reduce((a,x,i)=>x>xs[a]?i:a,0);
+  const zeros=n=>Array(n).fill(0);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const round=x=>Math.round(x*1e6)/1e6;
+  function rng(seed) {
+    let s=seed>>>0, spare=null;
+    return {
+      u(){s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;},
+      int(n){return Math.floor(this.u()*n);},
+      normal(){if(spare!==null){let x=spare;spare=null;return x;}
+        const mag=Math.sqrt(-2*Math.log(Math.max(this.u(),1e-15))),theta=2*Math.PI*this.u();
+        spare=mag*Math.sin(theta);return mag*Math.cos(theta);
+      },
+      shuffle(a){for(let i=a.length-1;i>0;i--){let j=this.int(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+    };
+  }
+  function generate(task,seed,n) {
+    if(!Object.hasOwn(TASKS,task)||!Number.isInteger(seed)||seed<0||seed>100000||![600,1200,2400].includes(n))
+      throw Error("Invalid task, seed or cohort size.");
+    const r=rng(seed+(task==="thyroid"?17:0)), rows=[];
+    for(let i=0;i<n;i++) {
+      const group=r.int(2),age=r.normal();let y,x;
+      if(task==="thyroid"){
+        const u=r.u();y=u<.60?0:u<.83?1:2;
+        const direction=[0,1,-1][y],common=.55*r.normal();
+        const tsh=1.45*direction+common+.75*r.normal()+.18*group;
+        const fti=-.95*direction-.35*common+.80*r.normal();
+        const t3=-.65*direction+.22*fti+.90*r.normal();
+        const t4=-.82*direction+.25*fti+.85*r.normal();
+        x=[age,tsh,fti,t3,t4];
+      }else{
+        const burden=.22*group+r.normal(),marker=.35*burden+.9*r.normal();
+        const reserve=-.22*age+r.normal(),signal=r.normal();
+        const logit=-.12-.74*burden-.45*marker+.57*reserve+.85*signal+.38*reserve*signal-.18*age;
+        y=r.u()<1/(1+Math.exp(-logit))?1:0;x=[age,burden,marker,reserve,signal];
+      }
+      rows.push({id:i+1,x:x.map(round),y,group});
+    }
+    return rows;
+  }
+  function stratify(rows,k,seed){
+    const r=rng(seed+913),parts={train:[],cal:[],test:[]};
+    for(let c=0;c<k;c++){
+      const group=r.shuffle(rows.filter(x=>x.y===c));
+      const nt=Math.floor(group.length*.25),nc=Math.floor(group.length*.15);
+      parts.test.push(...group.slice(0,nt));
+      parts.cal.push(...group.slice(nt,nt+nc));
+      parts.train.push(...group.slice(nt+nc));
+    }
+    Object.values(parts).forEach(a=>r.shuffle(a));
+    return parts;
+  }
+  function med(xs){let a=[...xs].sort((x,y)=>x-y),i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2;}
+  function scaleStats(rows) {
+    return rows[0].x.map((_,j)=>{const vals=rows.map(r=>r.x[j]),mu=mean(vals);
+      return {mu,sd:Math.max(1e-8,Math.sqrt(mean(vals.map(v=>(v-mu)**2)))),median:med(vals)};
+    });
+  }
+  function softmax(z){const m=Math.max(...z),a=z.map(x=>Math.exp(x-m)),s=sum(a);return a.map(x=>x/s);}
+  function logistic(train,k){
+    const stats=scaleStats(train),dim=stats.length+1;
+    const transform=x=>[1,...x.map((v,i)=>(v-stats[i].mu)/stats[i].sd)];
+    const rows=train.map(r=>({x:transform(r.x),y:r.y}));
+    const w=Array.from({length:k},()=>zeros(dim));
+    const predictTrans=x=>softmax(w.map(row=>row.reduce((s,v,i)=>s+v*x[i],0)));
+    for(let iter=0;iter<185;iter++){
+      const g=Array.from({length:k},()=>zeros(dim));
+      for(const r of rows){
+        const p=predictTrans(r.x);
+        for(let c=0;c<k;c++){const e=p[c]-(r.y===c?1:0);
+          for(let j=0;j<dim;j++)g[c][j]+=e*r.x[j];}
+      }
+      const step=.38/Math.sqrt(1+iter*.016);
+      for(let c=0;c<k;c++)for(let j=0;j<dim;j++)
+        w[c][j]-=step*(g[c][j]/rows.length+(j===0?0:.018*w[c][j]));
+    }
+    return x=>predictTrans(transform(x));
+  }
+  function counts(rows,k){const c=zeros(k);rows.forEach(r=>c[r.y]++);return c;}
+  function gini(c){const n=sum(c);return n?1-sum(c.map(v=>(v/n)**2)):0;}
+  function trainTree(rows,k,random,extra,depth=0){
+    const c=counts(rows,k),leaf=()=>({p:c.map(v=>(v+.5)/(rows.length+.5*k))});
+    if(depth>=7||rows.length<14||c.filter(x=>x>0).length<=1)return leaf();
+    const dim=rows[0].x.length,features=random.shuffle(Array.from({length:dim},(_,i)=>i)).slice(0,Math.max(2,Math.ceil(Math.sqrt(dim))));
+    let best=null;
+    for(const j of features){
+      const sorted=rows.map(r=>r.x[j]).sort((a,b)=>a-b),lo=sorted[0],hi=sorted[sorted.length-1];
+      if(!(hi>lo))continue;
+      const thresholds=extra?Array.from({length:3},()=>lo+(hi-lo)*random.u()):
+        [.14,.28,.42,.56,.70,.84].map(q=>sorted[Math.min(sorted.length-2,Math.floor(q*(sorted.length-1)))]);
+      for(const t of thresholds){
+        const left=[],right=[];for(const row of rows)(row.x[j]<=t?left:right).push(row);
+        if(left.length<5||right.length<5)continue;
+        const score=(left.length*gini(counts(left,k))+right.length*gini(counts(right,k)))/rows.length;
+        if(!best||score<best.score)best={j,t,left,right,score};
+      }
+    }
+    if(!best||gini(c)-best.score<1e-7)return leaf();
+    return {j:best.j,t:best.t,l:trainTree(best.left,k,random,extra,depth+1),r:trainTree(best.right,k,random,extra,depth+1)};
+  }
+  function treePredict(t,x){while(!t.p)t=x[t.j]<=t.t?t.l:t.r;return t.p;}
+  function forest(train,k,seed,extra){
+    const random=rng(seed+(extra?608:317)),trees=[];
+    for(let t=0;t<40;t++){
+      const rows=extra?train:train.map(()=>train[random.int(train.length)]);
+      trees.push(trainTree(rows,k,random,extra));
+    }
+    return x=>{const p=zeros(k);
+      for(const tree of trees){const q=treePredict(tree,x);for(let j=0;j<k;j++)p[j]+=q[j];}
+      return p.map(v=>v/trees.length);
+    };
+  }
+  function temperature(p,t){return softmax(p.map(q=>Math.log(Math.max(q,1e-12))/t));}
+  function calibrate(base,cal){
+    const raw=cal.map(r=>({p:base(r.x),y:r.y}));
+    let best={t:1,loss:Infinity};
+    for(let step=0;step<=48;step++){
+      const t=.4+.05*step;
+      const loss=mean(raw.map(r=>-Math.log(Math.max(temperature(r.p,t)[r.y],1e-12))));
+      if(loss<best.loss)best={t,loss};
+    }
+    return {predict:x=>temperature(base(x),best.t),temperature:best.t};
+  }
+  function auc(rows,ps,label) {
+    const arr=rows.map((r,i)=>({v:ps[i][label],pos:r.y===label})).sort((a,b)=>a.v-b.v);
+    let pos=0,rank=0;
+    for(let i=0;i<arr.length;){
+      let j=i+1;while(j<arr.length&&arr[j].v===arr[i].v)j++;
+      const avg=(i+1+j)/2;
+      for(let k=i;k<j;k++)if(arr[k].pos){pos++;rank+=avg;}
+      i=j;
+    }
+    const neg=arr.length-pos;
+    return pos&&neg?(rank-pos*(pos+1)/2)/(pos*neg):null;
+  }
+  function metrics(rows,ps,k){
+    const conf=Array.from({length:k},()=>zeros(k));
+    const bins=Array.from({length:10},(_,i)=>({lower:i/10,upper:(i+1)/10,count:0,p:0,a:0}));
+    let correct=0,loss=0,brier=0;
+    rows.forEach((r,i)=>{
+      const p=ps[i],pred=argmax(p),good=pred===r.y?1:0;
+      correct+=good;conf[r.y][pred]++;loss-=Math.log(Math.max(p[r.y],1e-12));
+      brier+=sum(p.map((v,c)=>(v-(c===r.y?1:0))**2));
+      const bin=bins[Math.min(9,Math.floor(p[pred]*10))];bin.count++;bin.p+=p[pred];bin.a+=good;
+    });
+    const cm=conf.map((r,c)=>{
+      const support=sum(r),pred=sum(conf.map(q=>q[c])),tp=r[c],precision=pred?tp/pred:0,recall=support?tp/support:0;
+      return {precision,recall,f1:precision+recall?2*precision*recall/(precision+recall):0,support};
+    });
+    const calibration=bins.map(b=>({lower:b.lower,upper:b.upper,count:b.count,confidence:b.count?b.p/b.count:null,accuracy:b.count?b.a/b.count:null}));
+    return {accuracy:correct/rows.length,balanced_accuracy:mean(cm.map(c=>c.recall)),macro_f1:mean(cm.map(c=>c.f1)),
+      roc_auc:k===2?auc(rows,ps,1):mean(Array.from({length:k},(_,c)=>auc(rows,ps,c)).filter(x=>x!==null)),
+      brier:brier/rows.length,log_loss:loss/rows.length,
+      ece:sum(calibration.filter(b=>b.count).map(b=>b.count*Math.abs(b.confidence-b.accuracy)))/rows.length,
+      calibration,confusion:conf,class_metrics:cm};
+  }
+  function audit(rows,ps,k){
+    const groups=[0,1].map(g=>{
+      const subset=[],p=[];rows.forEach((r,i)=>{if(r.group===g){subset.push(r);p.push(ps[i]);}});
+      if(!subset.length)return {group:"Group "+String.fromCharCode(65+g),count:0,accuracy:0,macro_f1:0,mean_confidence:0,class_recall:Array(k).fill(null),class_support:zeros(k)};
+      const m=metrics(subset,p,k);
+      return {group:"Group "+String.fromCharCode(65+g),count:subset.length,accuracy:m.accuracy,macro_f1:m.macro_f1,
+        mean_confidence:mean(p.map(v=>Math.max(...v))),class_recall:m.class_metrics.map(c=>c.support?c.recall:null),class_support:m.class_metrics.map(c=>c.support)};
+    });
+    return {groups,accuracy_gap:Math.abs(groups[0].accuracy-groups[1].accuracy),note:"Fictional audit groups; descriptive differences only. Not a real-world fairness assessment."};
+  }
+  function fingerprint(rows){
+    // Non-cryptographic FNV-1a 64-bit ID over UTF-8 canonical generated data.
+    let hash=0xcbf29ce484222325n;
+    const bytes=new TextEncoder().encode(JSON.stringify(rows));
+    for(const b of bytes)hash=BigInt.asUintN(64,(hash^BigInt(b))*0x100000001b3n);
+    return "fnv1a64:"+hash.toString(16).padStart(16,"0");
+  }
+  function factorial(n){let out=1;while(n>1)out*=n--;return out;}
+  function shapley(predict,row,ref,target){
+    const d=row.length,total=1<<d,values=[];
+    for(let m=0;m<total;m++)values.push(predict(ref.map((v,j)=>(m&(1<<j))?row[j]:v))[target]);
+    const out=zeros(d);
+    for(let j=0;j<d;j++)for(let m=0;m<total;m++)if(!(m&(1<<j))){
+      let n=0;for(let bits=m;bits;bits>>=1)n+=bits&1;
+      out[j]+=factorial(n)*factorial(d-n-1)/factorial(d)*(values[m|(1<<j)]-values[m]);
+    }
+    return {baseline:values[0],contributions:out,score:values[total-1],residual:values[total-1]-values[0]-sum(out)};
+  }
+  // Split the previous calibration partition before fitting temperature.
+  // The conformal score set never participates in fitting the model or temperature.
+  function splitCalibration(rows,seed){
+    const shuffled=rng(seed+7711).shuffle([...rows]);
+    const cut=Math.max(1,Math.floor(shuffled.length/2));
+    if(cut>=shuffled.length)throw Error("Separate calibration needs at least two records.");
+    return {temperature:shuffled.slice(0,cut),conformal:shuffled.slice(cut)};
+  }
+  function conformalThreshold(rows,predict,alpha=.10){
+    if(!(alpha>0&&alpha<1)||!rows.length)throw Error("Invalid conformal settings.");
+    const scores=rows.map(r=>1-predict(r.x)[r.y]).sort((a,b)=>a-b);
+    const rank=Math.ceil((scores.length+1)*(1-alpha));
+    return rank>scores.length?1:scores[rank-1];
+  }
+  function predictionSet(p,threshold){
+    return p.map((v,j)=>({v,j})).filter(q=>1-q.v<=threshold+1e-12).map(q=>q.j);
+  }
+  function wilson(successes,n){
+    if(!n)return null;
+    const z=1.959963984540054,phat=successes/n,den=1+z*z/n;
+    const center=(phat+z*z/(2*n))/den;
+    const half=z*Math.sqrt(phat*(1-phat)/n+z*z/(4*n*n))/den;
+    return [Math.max(0,center-half),Math.min(1,center+half)];
+  }
+  function reliability(predict,cal,test,k,alpha=.10){
+    const threshold=conformalThreshold(cal,predict,alpha);
+    const predictions=test.map(r=>({y:r.y,p:predict(r.x)}));
+    const sets=predictions.map(r=>predictionSet(r.p,threshold));
+    const hits=sets.map((set,i)=>set.includes(test[i].y)?1:0);
+    const singleton=sets.map((set,i)=>({set,y:test[i].y})).filter(q=>q.set.length===1);
+    const risk_coverage=[0,.50,.60,.70,.80,.90].map(t=>{
+      const chosen=predictions.filter(r=>Math.max(...r.p)>=t);
+      const errors=chosen.filter(r=>argmax(r.p)!==r.y).length;
+      return {threshold:t,accepted:chosen.length,coverage:chosen.length/test.length,
+        risk:chosen.length?errors/chosen.length:null};
+    });
+    return {alpha,nominal_coverage:1-alpha,threshold,calibration_count:cal.length,test_count:test.length,
+      coverage:mean(hits),coverage_interval:wilson(sum(hits),test.length),
+      mean_set_size:mean(sets.map(s=>s.length)),singleton_rate:singleton.length/test.length,
+      singleton_accuracy:singleton.length?mean(singleton.map(r=>r.set[0]===r.y?1:0)):null,
+      empty_rate:mean(sets.map(s=>s.length===0?1:0)),
+      class_coverage:Array.from({length:k},(_,j)=>{
+        const indices=test.map((r,i)=>r.y===j?i:-1).filter(i=>i>=0);
+        return {support:indices.length,coverage:indices.length?mean(indices.map(i=>hits[i])):null};
+      }),risk_coverage,note:"Empirical prediction-set coverage; stratification, small samples or distribution shift limit formal coverage claims. Wilson interval is descriptive, not a clinical uncertainty guarantee."};
+  }
+  // Research-only fixed triage diagnostic; does not advise clinical decisions.
+  function confidenceFlags(p,threshold){
+    if(p.length<2||p.some(x=>!Number.isFinite(x)||x<0||x>1)||Math.abs(sum(p)-1)>1e-6)
+      throw Error("Expected a normalized probability vector.");
+    if(!Number.isFinite(threshold)||threshold<0||threshold>1)throw Error("Invalid prediction-set threshold.");
+    const ordered=p.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v||a.i-b.i);
+    const top=ordered[0],margin=top.v-ordered[1].v,set=predictionSet(p,threshold),reasons=[];
+    if(top.v<.65)reasons.push("low_probability");
+    if(margin<.15)reasons.push("narrow_margin");
+    if(set.length!==1)reasons.push("non_singleton");
+    if(set.length===1&&set[0]!==top.i)reasons.push("singleton_disagrees");
+    return {predicted:top.i,confidence:top.v,margin,prediction_set:set,flagged:reasons.length>0,reasons};
+  }
+  function confidenceAudit(rows,ps,threshold,k){
+    if(rows.length!==ps.length||!rows.length||rows.some(r=>!Number.isInteger(r.y)||r.y<0||r.y>=k)||ps.some(p=>p.length!==k))
+      throw Error("Invalid held-out labels or probability vectors.");
+    const records=rows.map((r,i)=>{const f=confidenceFlags(ps[i],threshold);return {...f,y:r.y,error:Number(f.predicted!==r.y)};});
+    const summarize=rs=>{
+      const accepted=rs.filter(r=>!r.flagged),flagged=rs.filter(r=>r.flagged),errors=sum(rs.map(r=>r.error)),
+        ae=sum(accepted.map(r=>r.error)),fe=sum(flagged.map(r=>r.error));
+      return {support:rs.length,accepted:accepted.length,flagged:flagged.length,errors,accepted_errors:ae,flagged_errors:fe,
+        accepted_fraction:rs.length?accepted.length/rs.length:null,overall_error:rs.length?errors/rs.length:null,
+        accepted_error:accepted.length?ae/accepted.length:null,flagged_error:flagged.length?fe/flagged.length:null,
+        error_capture:errors?fe/errors:null};
+    };
+    const single=records.filter(r=>r.confidence>=.65);
+    return {...summarize(records),reason_counts:Object.fromEntries(["low_probability","narrow_margin","non_singleton","singleton_disagrees"].map(k=>[k,records.filter(r=>r.reasons.includes(k)).length])),
+      confidence_only:{accepted:single.length,accepted_fraction:single.length/records.length,accepted_errors:sum(single.map(r=>r.error)),accepted_error:single.length?mean(single.map(r=>r.error)):null},
+      by_class:Array.from({length:k},(_,j)=>summarize(records.filter(r=>r.y===j))),
+      settings:{min_probability:.65,min_margin:.15,require_agreeing_singleton:true},
+      note:"Fixed experimental flagging rule. Reasons overlap; undefined ratios are null. Not a clinical triage policy."};
+  }
+  // Paired descriptive comparisons share test observations (no significance claim).
+  function pairedModelComparison(rows,predictions){
+    if(!rows.length)throw Error("Paired comparison requires held-out observations.");
+    const keys=Object.keys(predictions),out=[];
+    for(const key of keys){
+      const ps=predictions[key];
+      if(ps.length!==rows.length||ps.some((p,i)=>p.length<2||!Number.isInteger(rows[i].y)||rows[i].y<0||rows[i].y>=p.length||
+        p.some(v=>!Number.isFinite(v)||v<0||v>1)||Math.abs(sum(p)-1)>1e-6))throw Error("Invalid paired model predictions.");
+    }
+    for(let a=0;a<keys.length;a++)for(let b=a+1;b<keys.length;b++){
+      const pa=predictions[keys[a]],pb=predictions[keys[b]],n=rows.length;
+      let both_correct=0,a_only_correct=0,b_only_correct=0,both_wrong=0,disagreements=0,brier_delta=0;
+      for(let i=0;i<n;i++){
+        if(pa[i].length!==pb[i].length)throw Error("Paired models must share the same label space.");
+        const y=rows[i].y,aa=argmax(pa[i]),bb=argmax(pb[i]);
+        if(aa===y&&bb===y)both_correct++;else if(aa===y)a_only_correct++;else if(bb===y)b_only_correct++;else both_wrong++;
+        disagreements+=Number(aa!==bb);
+        brier_delta+=sum(pa[i].map((v,j)=>(v-Number(j===y))**2-(pb[i][j]-Number(j===y))**2));
+      }
+      out.push({a:keys[a],b:keys[b],n,both_correct,a_only_correct,b_only_correct,both_wrong,disagreements,
+        disagreement_rate:disagreements/n,accuracy_delta:(a_only_correct-b_only_correct)/n,brier_delta:brier_delta/n});
+    }
+    return out;
+  }
+  function candidateOrder(a,b,target){
+    return a.cost-b.cost||a.changed-b.changed||b.probabilities[target]-a.probabilities[target];
+  }
+  // Enumerate the same donor-supported, locked-feature candidates for two rankings.
+  // Keep only the 32 distinct lowest baseline-cost valid candidates for expensive rescoring.
+  function candidateShortlist(predict,row,train,locked,target,scale,limit=32){
+    const mutable=row.map((_,j)=>j).filter(i=>!locked.includes(i));
+    if(mutable.length>12)throw Error("Counterfactual finite search supports at most 12 unlocked features.");
+    const top=[];let valid=0;
+    for(let mask=1;mask<(1<<mutable.length);mask++)for(const donor of train){
+      const x=[...row];let dist=0,changed=0;
+      for(let m=0;m<mutable.length;m++)if(mask&(1<<m)){
+        const j=mutable[m];x[j]=donor.x[j];
+        if(Math.abs(x[j]-row[j])>1e-8){changed++;dist+=Math.abs(x[j]-row[j])/scale[j];}
+      }
+      if(!changed)continue;
+      const p=predict(x);if(argmax(p)!==target)continue;
+      valid++;const candidate={values:x,probabilities:p,distance:dist,changed,cost:dist+.08*changed};
+      if(top.length>=limit&&candidateOrder(candidate,top[top.length-1],target)>=0)continue;
+      const key=x.join("|");if(top.some(c=>c.key===key))continue;
+      top.push({...candidate,key});top.sort((a,b)=>candidateOrder(a,b,target));if(top.length>limit)top.pop();
+    }
+    return {top,valid,mutable};
+  }
+  function supportDistance(x,train,target,scale){
+    const rows=train.filter(r=>r.y===target);
+    if(!rows.length)return null;
+    let value=Infinity;
+    for(const r of rows){
+      let d=0;
+      for(let j=0;j<x.length;j++)d+=Math.abs(x[j]-r.x[j])/scale[j];
+      if(d<value)value=d;
+    }
+    return value;
+  }
+  function targetRetention(predict,x,target,mutable,scale,amplitude=.10){
+    if(!mutable.length)return 1;
+    let hits=0,total=0;
+    for(const j of mutable)for(const direction of [-1,1]){
+      const z=[...x];z[j]+=direction*amplitude*scale[j];
+      hits+=argmax(predict(z))===target?1:0;total++;
+    }
+    return hits/total;
+  }
+  // A stronger two-axis stress test is evaluated only after ranking.
+  // It is not part of the enhanced objective or candidate selection.
+  function stressRetention(predict,x,target,mutable,scale){
+    if(mutable.length<2)return targetRetention(predict,x,target,mutable,scale,.20);
+    let hits=0,total=0;
+    for(let a=0;a<mutable.length;a++)for(let b=a+1;b<mutable.length;b++){
+      for(const da of [-1,1])for(const db of [-1,1]){
+        const z=[...x],i=mutable[a],j=mutable[b];
+        z[i]+=da*.20*scale[i];z[j]+=db*.20*scale[j];
+        hits+=argmax(predict(z))===target?1:0;total++;
+      }
+    }
+    return hits/total;
+  }
+  // Minimax normalized regret: balance three shortlist-relative losses.
+  function balancedRank(scored,target){
+    if(!scored.length)return null;
+    const axes=["cost","instability"];
+    if(scored.every(c=>c.support_distance!==null))axes.push("support_distance");
+    const loss=(c,k)=>k==="instability"?1-c.target_retention:c[k];
+    const bounds=Object.fromEntries(axes.map(k=>[k,[Math.min(...scored.map(c=>loss(c,k))),Math.max(...scored.map(c=>loss(c,k)))]]));
+    for(const c of scored){
+      const regrets=Object.fromEntries(axes.map(k=>{const [lo,hi]=bounds[k];return [k,hi===lo?0:(loss(c,k)-lo)/(hi-lo)];}));
+      c.balanced_regrets=regrets;c.max_regret=Math.max(...Object.values(regrets));c.mean_regret=mean(Object.values(regrets));
+    }
+    return [...scored].sort((a,b)=>a.max_regret-b.max_regret||a.mean_regret-b.mean_regret||candidateOrder(a,b,target))[0];
+  }
+  // Stronger joint grid, entirely excluded from ranking. Deterministic sign grid.
+  function jointRetention(predict,x,target,mutable,scale){
+    if(!mutable.length)return 1;
+    let hits=0,total=0;
+    for(const amplitude of [.15,.30])for(let mask=0;mask<(1<<mutable.length);mask++){
+      const z=[...x];mutable.forEach((j,i)=>z[j]+=(mask&(1<<i)?1:-1)*amplitude*scale[j]);
+      hits+=Number(argmax(predict(z))===target);total++;
+    }
+    return hits/total;
+  }
+  function compareCounterfactuals(predict,row,train,locked,target,scale){
+    const {top,valid,mutable}=candidateShortlist(predict,row,train,locked,target,scale);
+    if(!top.length)return {baseline:null,enhanced:null,balanced:null,valid_evaluations:valid,shortlist_size:0};
+    const scored=top.map(({key,...c})=>{
+      const support=supportDistance(c.values,train,target,scale);
+      const retention=targetRetention(predict,c.values,target,mutable,scale,.10);
+      return {...c,support_distance:support,target_retention:retention,
+        augmented_cost:c.cost+.30*(support??0)+.60*(1-retention),candidates:valid};
+    });
+    const baseline=scored[0];
+    const enhanced=[...scored].sort((a,b)=>a.augmented_cost-b.augmented_cost||candidateOrder(a,b,target))[0];
+    const balanced=balancedRank(scored,target);
+    // Objective-excluded stress metrics are calculated only after selection.
+    for(const c of new Set([baseline,enhanced,balanced])){
+      c.stress_retention=stressRetention(predict,c.values,target,mutable,scale);
+      c.joint_retention=jointRetention(predict,c.values,target,mutable,scale);
+    }
+    return {baseline,enhanced,balanced,valid_evaluations:valid,shortlist_size:scored.length,
+      settings:{shortlist_limit:32,change_penalty:.08,support_weight:.30,instability_weight:.60,perturbation_sd:.10,stress_perturbation_sd:.20,joint_perturbation_sd:[.15,.30],balanced_criterion:"minimax normalized regret"},
+      note:"All three rankings share the same target-valid finite candidate pool. Target retention tests axis perturbations; objective-excluded stress retention uses two-axis perturbations. The balanced rank minimizes worst shortlist-relative regret. No ranking establishes medical feasibility or causal effect."};
+  }
+  function counterfactual(predict,row,train,locked,target,scale){
+    return compareCounterfactuals(predict,row,train,locked,target,scale).baseline;
+  }
+  // Shared trainer: usable on synthetic and separately authorized retrospective cohorts.
+  function fitModels(parts,k,seed,includeAudit=false){
+    const cal=splitCalibration(parts.cal,seed),models={},results={},predictions={};
+    for(const key of MODEL_KEYS){
+      const base=key==="lr"?logistic(parts.train,k):forest(parts.train,k,seed,key==="et");
+      const model=calibrate(base,cal.temperature),p=parts.test.map(r=>model.predict(r.x));
+      models[key]=model.predict;predictions[key]=p;
+      results[key]={model:MODEL_NAMES[key],temperature:model.temperature,metrics:metrics(parts.test,p,k),
+        reliability:reliability(model.predict,cal.conformal,parts.test,k)};
+      results[key].confidence_audit=confidenceAudit(parts.test,p,results[key].reliability.threshold,k);
+      if(includeAudit)results[key].audit=audit(parts.test,p,k);
+    }
+    return {models,results,calibration:cal,paired_comparison:pairedModelComparison(parts.test,predictions)};
+  }
+  class Experiment{
+    constructor(task,seed=42,n=1200){
+      this.task=task;this.seed=seed;this.n=n;const spec=TASKS[task];
+      this.rows=generate(task,seed,n);this.parts=stratify(this.rows,spec.labels.length,seed);
+      this.stats=scaleStats(this.parts.train);
+      const fitted=fitModels(this.parts,spec.labels.length,seed,true);
+      this.models=fitted.models;this.results=fitted.results;this.calibration=fitted.calibration;this.pairedComparison=fitted.paired_comparison;
+      this.digest=fingerprint(this.rows);
+    }
+    summary(){
+      const spec=TASKS[this.task];return {version:VERSION,task:this.task,title:spec.title,description:spec.description,
+        labels:spec.labels,features:spec.features,seed:this.seed,n:this.n,train_count:this.parts.train.length,
+        cal_count:this.parts.cal.length,temperature_count:this.calibration.temperature.length,conformal_count:this.calibration.conformal.length,test_count:this.parts.test.length,fingerprint:this.digest,class_counts:counts(this.rows,spec.labels.length),
+        results:this.results,paired_comparison:this.pairedComparison,data_source:"Fully synthetic; simulated labels and fictional audit groups.",
+        protocol:"Stratified ~60/15/25 train/calibration/test; calibration split into disjoint temperature and conformal-score subsets. Held-out comparison is exploratory."};
+    }
+    case(modelKey,index,target=null){
+      if(!Object.hasOwn(this.models,modelKey)||!Number.isInteger(index)||index<0||index>=this.parts.test.length)
+        throw Error("Unknown model or observation.");
+      const model=this.models[modelKey],record=this.parts.test[index],row=record.x,p=model(row),pred=argmax(p);
+      if(target===null||target===undefined)target=p.map((v,i)=>({v,i})).filter(q=>q.i!==pred).sort((a,b)=>b.v-a.v)[0].i;
+      if(!Number.isInteger(target)||target<0||target>=p.length||target===pred)throw Error("Select an alternative target class.");
+      const locked=TASKS[this.task].features.map((f,i)=>f.locked?i:-1).filter(i=>i>=0);
+      const reference=this.stats.map(s=>s.median);
+      const attribution=shapley(model,row,reference,pred);
+      const comparison=compareCounterfactuals(model,row,this.parts.train,locked,target,this.stats.map(s=>s.sd));
+      const cf=comparison.enhanced;
+      return {index,case_id:`SIM-${this.task.toUpperCase()}-${String(record.id).padStart(4,"0")}`,observed:record.y,predicted:pred,
+        probabilities:p,target,values:row,reference,attribution,counterfactual:cf,counterfactual_comparison:comparison,
+        prediction_set:predictionSet(p,this.results[modelKey].reliability.threshold),confidence_flags:confidenceFlags(p,this.results[modelKey].reliability.threshold),locked,
+        warning:"Synthetic model behavior only; not medical advice, treatment effect, or clinical explanation."};
+    }
+  }
+  const cache=new Map();
+  function getExperiment(task,seed=42,n=1200){
+    const key=[task,seed,n].join("|");
+    if(!cache.has(key)){cache.set(key,new Experiment(task,seed,n));if(cache.size>3)cache.delete(cache.keys().next().value);}
+    return cache.get(key);
+  }
+  const api={VERSION,TASKS,MODEL_KEYS,MODEL_NAMES,generate,stratify,metrics,shapley,counterfactual,compareCounterfactuals,splitCalibration,conformalThreshold,predictionSet,reliability,confidenceFlags,confidenceAudit,pairedModelComparison,balancedRank,jointRetention,wilson,fitModels,scaleStats,fingerprint,rng,Experiment,getExperiment};
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;
+  else root.XAIEngine=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
+
+</script>
+<script>
+/* Actual aggregate benchmark output; generated from validation/research_summary.json. */
+globalThis.XAIResearchResults = {
+  "version": "1.0.3",
+  "sources": [
+    {
+      "path": "datasets/public/new-thyroid.data",
+      "bytes": 4844,
+      "sha256": "0760039b928ecba5170f377b8fd96caaf55ed26f9861511c52f81395a9d8227a",
+      "doi": "10.24432/C5D010",
+      "license": "CC BY 4.0"
+    },
+    {
+      "path": "datasets/public/breast-cancer.data",
+      "bytes": 18654,
+      "sha256": "ca7d3fa97b62ff967b6894ffbb3acaaf4a51062e0149e5950b3ad6f685970b65",
+      "doi": "10.24432/C51P4M",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "summary": [
+    {
+      "dataset": "thyroid",
+      "kind": "synthetic",
+      "model": "lr",
+      "runs": 5,
+      "macro_f1": 0.7837333766651188,
+      "macro_f1_sd": 0.03174719695830953,
+      "auc": 0.9318381402588329,
+      "ece": 0.051237467054363585,
+      "accuracy": 0.8240802675585284,
+      "majority_macro_f1": 0.24841337518814757,
+      "majority_accuracy": 0.5939799331103679,
+      "coverage": 0.9063545150501671,
+      "mean_set_size": 1.2394648829431438
+    },
+    {
+      "dataset": "thyroid",
+      "kind": "synthetic",
+      "model": "rf",
+      "runs": 5,
+      "macro_f1": 0.7732764846448243,
+      "macro_f1_sd": 0.026225838556607328,
+      "auc": 0.9177876306205451,
+      "ece": 0.036989979748342096,
+      "accuracy": 0.8100334448160537,
+      "majority_macro_f1": 0.24841337518814757,
+      "majority_accuracy": 0.5939799331103679,
+      "coverage": 0.9096989966555183,
+      "mean_set_size": 1.2896321070234114
+    },
+    {
+      "dataset": "thyroid",
+      "kind": "synthetic",
+      "model": "et",
+      "runs": 5,
+      "macro_f1": 0.7780985878527933,
+      "macro_f1_sd": 0.032562378162861075,
+      "auc": 0.9228816546784578,
+      "ece": 0.03851604321845995,
+      "accuracy": 0.8180602006688963,
+      "majority_macro_f1": 0.24841337518814757,
+      "majority_accuracy": 0.5939799331103679,
+      "coverage": 0.923076923076923,
+      "mean_set_size": 1.3304347826086957
+    },
+    {
+      "dataset": "oncology",
+      "kind": "synthetic",
+      "model": "lr",
+      "runs": 5,
+      "macro_f1": 0.7211870499023842,
+      "macro_f1_sd": 0.03601104670435192,
+      "auc": 0.7986025058986607,
+      "ece": 0.06634172326759367,
+      "accuracy": 0.7267603121516164,
+      "majority_macro_f1": 0.3550132132841976,
+      "majority_accuracy": 0.5504347826086955,
+      "coverage": 0.8904414715719063,
+      "mean_set_size": 1.3961181716833893
+    },
+    {
+      "dataset": "oncology",
+      "kind": "synthetic",
+      "model": "rf",
+      "runs": 5,
+      "macro_f1": 0.7085366053685122,
+      "macro_f1_sd": 0.0361787653376306,
+      "auc": 0.7840523311259558,
+      "ece": 0.05241251268690476,
+      "accuracy": 0.7147447045707915,
+      "majority_macro_f1": 0.3550132132841976,
+      "majority_accuracy": 0.5504347826086955,
+      "coverage": 0.8777814938684504,
+      "mean_set_size": 1.3982095875139353
+    },
+    {
+      "dataset": "oncology",
+      "kind": "synthetic",
+      "model": "et",
+      "runs": 5,
+      "macro_f1": 0.7082943112295991,
+      "macro_f1_sd": 0.033107335176361115,
+      "auc": 0.7906413445670687,
+      "ece": 0.06046076713749889,
+      "accuracy": 0.7154046822742475,
+      "majority_macro_f1": 0.3550132132841976,
+      "majority_accuracy": 0.5504347826086955,
+      "coverage": 0.889803790412486,
+      "mean_set_size": 1.4069030100334448
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "kind": "public retrospective",
+      "model": "lr",
+      "runs": 5,
+      "macro_f1": 0.9113047186731397,
+      "macro_f1_sd": 0.03355215764800725,
+      "auc": 0.9839153439153441,
+      "ece": 0.06276949654035657,
+      "accuracy": 0.9461538461538461,
+      "majority_macro_f1": 0.2771535580524344,
+      "majority_accuracy": 0.7115384615384616,
+      "coverage": 0.9730769230769232,
+      "mean_set_size": 1.1307692307692307
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "kind": "public retrospective",
+      "model": "rf",
+      "runs": 5,
+      "macro_f1": 0.9099409328139977,
+      "macro_f1_sd": 0.030892580849817993,
+      "auc": 0.9939641264641266,
+      "ece": 0.05730747295465719,
+      "accuracy": 0.9423076923076923,
+      "majority_macro_f1": 0.2771535580524344,
+      "majority_accuracy": 0.7115384615384616,
+      "coverage": 0.9769230769230768,
+      "mean_set_size": 1.096153846153846
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "kind": "public retrospective",
+      "model": "et",
+      "runs": 5,
+      "macro_f1": 0.9120474956759785,
+      "macro_f1_sd": 0.0549791995382319,
+      "auc": 0.9944318994318995,
+      "ece": 0.05440493747648599,
+      "accuracy": 0.9423076923076923,
+      "majority_macro_f1": 0.2771535580524344,
+      "majority_accuracy": 0.7115384615384616,
+      "coverage": 0.973076923076923,
+      "mean_set_size": 1.1423076923076922
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "kind": "public retrospective",
+      "model": "lr",
+      "runs": 5,
+      "macro_f1": 0.6056745857232914,
+      "macro_f1_sd": 0.057779779600016984,
+      "auc": 0.6440722667008871,
+      "ece": 0.1021882385588602,
+      "accuracy": 0.699259825142178,
+      "majority_macro_f1": 0.4161672466889321,
+      "majority_accuracy": 0.7129848909260674,
+      "coverage": 0.9148535777947544,
+      "mean_set_size": 1.6400895509719038
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "kind": "public retrospective",
+      "model": "rf",
+      "runs": 5,
+      "macro_f1": 0.6152828110156231,
+      "macro_f1_sd": 0.04418526564630978,
+      "auc": 0.6751336463870298,
+      "ece": 0.08051838030538865,
+      "accuracy": 0.7556277056277056,
+      "majority_macro_f1": 0.4161672466889321,
+      "majority_accuracy": 0.7129848909260674,
+      "coverage": 0.9029802223919872,
+      "mean_set_size": 1.5244957983193277
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "kind": "public retrospective",
+      "model": "et",
+      "runs": 5,
+      "macro_f1": 0.6143055913508302,
+      "macro_f1_sd": 0.04257888937229562,
+      "auc": 0.6826857339538527,
+      "ece": 0.08262670351222733,
+      "accuracy": 0.7445165945165945,
+      "majority_macro_f1": 0.4161672466889321,
+      "majority_accuracy": 0.7129848909260674,
+      "coverage": 0.902727697139462,
+      "mean_set_size": 1.509834903658433
+    }
+  ],
+  "counterfactual_summary": [
+    {
+      "dataset": "thyroid",
+      "attempted": 90,
+      "feasible": 90,
+      "validity": 1,
+      "baseline_distance": 0.9128631044603918,
+      "enhanced_distance": 0.9867185293067483,
+      "delta_distance": 0.07385542484635685,
+      "balanced_distance": 0.992270118381542,
+      "balanced_vs_enhanced_distance": 0.005551589074793357,
+      "baseline_changes": 1.1444444444444444,
+      "enhanced_changes": 1.2555555555555555,
+      "delta_changes": 0.1111111111111111,
+      "balanced_changes": 1.2333333333333334,
+      "balanced_vs_enhanced_changes": -0.022222222222222223,
+      "baseline_support": 1.695011150396625,
+      "enhanced_support": 1.5685399111802265,
+      "delta_support": -0.12647123921639825,
+      "balanced_support": 1.5733743097595405,
+      "balanced_vs_enhanced_support": 0.00483439857931419,
+      "baseline_retention": 0.6319444444444444,
+      "enhanced_retention": 0.9138888888888889,
+      "delta_retention": 0.28194444444444444,
+      "balanced_retention": 0.8333333333333334,
+      "balanced_vs_enhanced_retention": -0.08055555555555556,
+      "baseline_stress": 0.511574074074074,
+      "enhanced_stress": 0.6287037037037035,
+      "delta_stress": 0.11712962962962963,
+      "balanced_stress": 0.6171296296296295,
+      "balanced_vs_enhanced_stress": -0.011574074074074068,
+      "baseline_joint": 0.46597222222222223,
+      "enhanced_joint": 0.5197916666666667,
+      "delta_joint": 0.05381944444444445,
+      "balanced_joint": 0.5163194444444444,
+      "balanced_vs_enhanced_joint": -0.003472222222222222,
+      "baseline_regret": 0.9081336812160444,
+      "enhanced_regret": 0.7409906069694355,
+      "delta_regret": -0.1671430742466087,
+      "balanced_regret": 0.5500719841547214,
+      "balanced_vs_enhanced_regret": -0.19091862281471442
+    },
+    {
+      "dataset": "oncology",
+      "attempted": 90,
+      "feasible": 90,
+      "validity": 1,
+      "baseline_distance": 1.3249958988635582,
+      "enhanced_distance": 1.4001885287381945,
+      "delta_distance": 0.07519262987463673,
+      "balanced_distance": 1.4284410228086422,
+      "balanced_vs_enhanced_distance": 0.028252494070447352,
+      "baseline_changes": 1.2666666666666666,
+      "enhanced_changes": 1.2777777777777777,
+      "delta_changes": 0.011111111111111112,
+      "balanced_changes": 1.3,
+      "balanced_vs_enhanced_changes": 0.022222222222222223,
+      "baseline_support": 1.492549319790402,
+      "enhanced_support": 1.420863911156345,
+      "delta_support": -0.07168540863405677,
+      "balanced_support": 1.3894756850457937,
+      "balanced_vs_enhanced_support": -0.031388226110551434,
+      "baseline_retention": 0.5944444444444444,
+      "enhanced_retention": 0.8944444444444443,
+      "delta_retention": 0.2999999999999999,
+      "balanced_retention": 0.8277777777777777,
+      "balanced_vs_enhanced_retention": -0.0666666666666667,
+      "baseline_stress": 0.47407407407407415,
+      "enhanced_stress": 0.5768518518518517,
+      "delta_stress": 0.10277777777777776,
+      "balanced_stress": 0.5749999999999998,
+      "balanced_vs_enhanced_stress": -0.0018518518518518508,
+      "baseline_joint": 0.42430555555555555,
+      "enhanced_joint": 0.49027777777777776,
+      "delta_joint": 0.06597222222222222,
+      "balanced_joint": 0.4986111111111111,
+      "balanced_vs_enhanced_joint": 0.008333333333333333,
+      "baseline_regret": 0.9139099353835003,
+      "enhanced_regret": 0.6867179453561815,
+      "delta_regret": -0.22719199002731894,
+      "balanced_regret": 0.5471301346920382,
+      "balanced_vs_enhanced_regret": -0.1395878106641433
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "attempted": 90,
+      "feasible": 90,
+      "validity": 1,
+      "baseline_distance": 1.2640112680196767,
+      "enhanced_distance": 1.3243827751828396,
+      "delta_distance": 0.06037150716316265,
+      "balanced_distance": 1.5342180511706887,
+      "balanced_vs_enhanced_distance": 0.2098352759878492,
+      "baseline_changes": 1.3777777777777778,
+      "enhanced_changes": 1.4333333333333333,
+      "delta_changes": 0.05555555555555555,
+      "balanced_changes": 1.6888888888888889,
+      "balanced_vs_enhanced_changes": 0.25555555555555554,
+      "baseline_support": 1.9651369545218969,
+      "enhanced_support": 1.676962814729391,
+      "delta_support": -0.2881741397925052,
+      "balanced_support": 1.508627404598372,
+      "balanced_vs_enhanced_support": -0.16833541013101924,
+      "baseline_retention": 0.8233333333333331,
+      "enhanced_retention": 0.9177777777777776,
+      "delta_retention": 0.09444444444444443,
+      "balanced_retention": 0.9544444444444445,
+      "balanced_vs_enhanced_retention": 0.03666666666666667,
+      "baseline_stress": 0.6608333333333334,
+      "enhanced_stress": 0.7169444444444445,
+      "delta_stress": 0.05611111111111111,
+      "balanced_stress": 0.8094444444444447,
+      "balanced_vs_enhanced_stress": 0.09250000000000001,
+      "baseline_joint": 0.5234375,
+      "enhanced_joint": 0.5654513888888889,
+      "delta_joint": 0.04201388888888889,
+      "balanced_joint": 0.6923611111111111,
+      "balanced_vs_enhanced_joint": 0.12690972222222222,
+      "baseline_regret": 0.8540545033529333,
+      "enhanced_regret": 0.665552660688803,
+      "delta_regret": -0.18850184266413045,
+      "balanced_regret": 0.4432624461709229,
+      "balanced_vs_enhanced_regret": -0.22229021451787975
+    }
+  ],
+  "confidence_summary": [
+    {
+      "dataset": "thyroid",
+      "model": "lr",
+      "runs": 5,
+      "total_test_records": 1495,
+      "accepted": 1093,
+      "flagged": 402,
+      "errors": 263,
+      "accepted_errors": 123,
+      "flagged_errors": 140,
+      "accepted_fraction": 0.7311036789297659,
+      "overall_error": 0.17591973244147158,
+      "accepted_error": 0.11253430924062215,
+      "flagged_error": 0.3482587064676617,
+      "error_capture": 0.532319391634981,
+      "confidence_only_fraction": 0.8468227424749164,
+      "confidence_only_error": 0.13744075829383887
+    },
+    {
+      "dataset": "thyroid",
+      "model": "rf",
+      "runs": 5,
+      "total_test_records": 1495,
+      "accepted": 1051,
+      "flagged": 444,
+      "errors": 284,
+      "accepted_errors": 131,
+      "flagged_errors": 153,
+      "accepted_fraction": 0.703010033444816,
+      "overall_error": 0.18996655518394648,
+      "accepted_error": 0.12464319695528069,
+      "flagged_error": 0.34459459459459457,
+      "error_capture": 0.5387323943661971,
+      "confidence_only_fraction": 0.8294314381270903,
+      "confidence_only_error": 0.14274193548387096
+    },
+    {
+      "dataset": "thyroid",
+      "model": "et",
+      "runs": 5,
+      "total_test_records": 1495,
+      "accepted": 1001,
+      "flagged": 494,
+      "errors": 272,
+      "accepted_errors": 115,
+      "flagged_errors": 157,
+      "accepted_fraction": 0.6695652173913044,
+      "overall_error": 0.18193979933110369,
+      "accepted_error": 0.11488511488511488,
+      "flagged_error": 0.31781376518218624,
+      "error_capture": 0.5772058823529411,
+      "confidence_only_fraction": 0.8441471571906355,
+      "confidence_only_error": 0.14421553090332806
+    },
+    {
+      "dataset": "oncology",
+      "model": "lr",
+      "runs": 5,
+      "total_test_records": 1497,
+      "accepted": 904,
+      "flagged": 593,
+      "errors": 409,
+      "accepted_errors": 164,
+      "flagged_errors": 245,
+      "accepted_fraction": 0.603874415497662,
+      "overall_error": 0.2732130928523714,
+      "accepted_error": 0.18141592920353983,
+      "flagged_error": 0.4131534569983137,
+      "error_capture": 0.5990220048899756,
+      "confidence_only_fraction": 0.7074148296593187,
+      "confidence_only_error": 0.20585457979225685
+    },
+    {
+      "dataset": "oncology",
+      "model": "rf",
+      "runs": 5,
+      "total_test_records": 1497,
+      "accepted": 887,
+      "flagged": 610,
+      "errors": 427,
+      "accepted_errors": 179,
+      "flagged_errors": 248,
+      "accepted_fraction": 0.5925183700734803,
+      "overall_error": 0.2852371409485638,
+      "accepted_error": 0.20180383314543404,
+      "flagged_error": 0.4065573770491803,
+      "error_capture": 0.5807962529274004,
+      "confidence_only_fraction": 0.6673346693386774,
+      "confidence_only_error": 0.21121121121121122
+    },
+    {
+      "dataset": "oncology",
+      "model": "et",
+      "runs": 5,
+      "total_test_records": 1497,
+      "accepted": 884,
+      "flagged": 613,
+      "errors": 426,
+      "accepted_errors": 165,
+      "flagged_errors": 261,
+      "accepted_fraction": 0.5905143620574482,
+      "overall_error": 0.2845691382765531,
+      "accepted_error": 0.18665158371040724,
+      "flagged_error": 0.4257748776508972,
+      "error_capture": 0.6126760563380281,
+      "confidence_only_fraction": 0.698062792251169,
+      "confidence_only_error": 0.20861244019138755
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "model": "lr",
+      "runs": 5,
+      "total_test_records": 260,
+      "accepted": 225,
+      "flagged": 35,
+      "errors": 14,
+      "accepted_errors": 7,
+      "flagged_errors": 7,
+      "accepted_fraction": 0.8653846153846154,
+      "overall_error": 0.05384615384615385,
+      "accepted_error": 0.03111111111111111,
+      "flagged_error": 0.2,
+      "error_capture": 0.5,
+      "confidence_only_fraction": 0.9653846153846154,
+      "confidence_only_error": 0.043824701195219126
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "model": "rf",
+      "runs": 5,
+      "total_test_records": 260,
+      "accepted": 233,
+      "flagged": 27,
+      "errors": 15,
+      "accepted_errors": 6,
+      "flagged_errors": 9,
+      "accepted_fraction": 0.8961538461538462,
+      "overall_error": 0.057692307692307696,
+      "accepted_error": 0.02575107296137339,
+      "flagged_error": 0.3333333333333333,
+      "error_capture": 0.6,
+      "confidence_only_fraction": 0.9538461538461539,
+      "confidence_only_error": 0.04032258064516129
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "model": "et",
+      "runs": 5,
+      "total_test_records": 260,
+      "accepted": 214,
+      "flagged": 46,
+      "errors": 15,
+      "accepted_errors": 3,
+      "flagged_errors": 12,
+      "accepted_fraction": 0.823076923076923,
+      "overall_error": 0.057692307692307696,
+      "accepted_error": 0.014018691588785047,
+      "flagged_error": 0.2608695652173913,
+      "error_capture": 0.8,
+      "confidence_only_fraction": 0.9615384615384616,
+      "confidence_only_error": 0.036
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "model": "lr",
+      "runs": 5,
+      "total_test_records": 348,
+      "accepted": 125,
+      "flagged": 223,
+      "errors": 105,
+      "accepted_errors": 29,
+      "flagged_errors": 76,
+      "accepted_fraction": 0.35919540229885055,
+      "overall_error": 0.3017241379310345,
+      "accepted_error": 0.232,
+      "flagged_error": 0.34080717488789236,
+      "error_capture": 0.7238095238095238,
+      "confidence_only_fraction": 0.5316091954022989,
+      "confidence_only_error": 0.24324324324324326
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "model": "rf",
+      "runs": 5,
+      "total_test_records": 348,
+      "accepted": 166,
+      "flagged": 182,
+      "errors": 85,
+      "accepted_errors": 34,
+      "flagged_errors": 51,
+      "accepted_fraction": 0.47701149425287354,
+      "overall_error": 0.2442528735632184,
+      "accepted_error": 0.20481927710843373,
+      "flagged_error": 0.2802197802197802,
+      "error_capture": 0.6,
+      "confidence_only_fraction": 0.6609195402298851,
+      "confidence_only_error": 0.20434782608695654
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "model": "et",
+      "runs": 5,
+      "total_test_records": 348,
+      "accepted": 171,
+      "flagged": 177,
+      "errors": 89,
+      "accepted_errors": 34,
+      "flagged_errors": 55,
+      "accepted_fraction": 0.49137931034482757,
+      "overall_error": 0.2557471264367816,
+      "accepted_error": 0.19883040935672514,
+      "flagged_error": 0.3107344632768362,
+      "error_capture": 0.6179775280898876,
+      "confidence_only_fraction": 0.7212643678160919,
+      "confidence_only_error": 0.22310756972111553
+    }
+  ],
+  "paired_model_summary": [
+    {
+      "dataset": "thyroid",
+      "a": "lr",
+      "b": "rf",
+      "runs": 5,
+      "mean_accuracy_delta": 0.014046822742474919,
+      "mean_disagreement": 0.07023411371237458,
+      "mean_brier_delta": -0.01924999670691566
+    },
+    {
+      "dataset": "thyroid",
+      "a": "lr",
+      "b": "et",
+      "runs": 5,
+      "mean_accuracy_delta": 0.006020066889632108,
+      "mean_disagreement": 0.06488294314381271,
+      "mean_brier_delta": -0.010894634451275193
+    },
+    {
+      "dataset": "thyroid",
+      "a": "rf",
+      "b": "et",
+      "runs": 5,
+      "mean_accuracy_delta": -0.00802675585284281,
+      "mean_disagreement": 0.04548494983277592,
+      "mean_brier_delta": 0.008355362255640465
+    },
+    {
+      "dataset": "oncology",
+      "a": "lr",
+      "b": "rf",
+      "runs": 5,
+      "mean_accuracy_delta": 0.012015607580824973,
+      "mean_disagreement": 0.11222519509476032,
+      "mean_brier_delta": -0.008687977307967271
+    },
+    {
+      "dataset": "oncology",
+      "a": "lr",
+      "b": "et",
+      "runs": 5,
+      "mean_accuracy_delta": 0.011355629877369008,
+      "mean_disagreement": 0.09952954292084729,
+      "mean_brier_delta": -0.0044738321336381115
+    },
+    {
+      "dataset": "oncology",
+      "a": "rf",
+      "b": "et",
+      "runs": 5,
+      "mean_accuracy_delta": -0.0006599777034559643,
+      "mean_disagreement": 0.06347380156075808,
+      "mean_brier_delta": 0.004214145174329163
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "a": "lr",
+      "b": "rf",
+      "runs": 5,
+      "mean_accuracy_delta": 0.0038461538461538464,
+      "mean_disagreement": 0.03461538461538462,
+      "mean_brier_delta": 0.01214543951801263
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "a": "lr",
+      "b": "et",
+      "runs": 5,
+      "mean_accuracy_delta": 0.0038461538461538464,
+      "mean_disagreement": 0.026923076923076928,
+      "mean_brier_delta": 0.012442305585373627
+    },
+    {
+      "dataset": "uci_new_thyroid",
+      "a": "rf",
+      "b": "et",
+      "runs": 5,
+      "mean_accuracy_delta": 0,
+      "mean_disagreement": 0.023076923076923078,
+      "mean_brier_delta": 0.00029686606736099505
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "a": "lr",
+      "b": "rf",
+      "runs": 5,
+      "mean_accuracy_delta": -0.056367880485527544,
+      "mean_disagreement": 0.1485654868007809,
+      "mean_brier_delta": 0.04358196007684456
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "a": "lr",
+      "b": "et",
+      "runs": 5,
+      "mean_accuracy_delta": -0.04525676937441643,
+      "mean_disagreement": 0.1487242169595111,
+      "mean_brier_delta": 0.04329136608145688
+    },
+    {
+      "dataset": "uci_breast_recurrence",
+      "a": "rf",
+      "b": "et",
+      "runs": 5,
+      "mean_accuracy_delta": 0.01111111111111111,
+      "mean_disagreement": 0.028600288600288598,
+      "mean_brier_delta": -0.0002905939953876814
+    }
+  ],
+  "paired_model_records": 60,
+  "model_runs": 60,
+  "paired_counterfactual_attempts": 270
+};
+
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pct = x => (x*100).toFixed(1)+"%";
+const fmt = x => Number(x).toFixed(3);
+const val = x => Number(x).toFixed(2);
+const optionalPct = x => x===null||x===undefined?"—":pct(x);
+const signed = x => (x>=0?"+":"")+Number(x).toFixed(3);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const colors=["#3b9489","#91b4c5","#d5a779"];
+const state={task:"thyroid",tab:"overview",model:"rf",index:0,target:null,data:null,request:0,caseRequest:0,seed:42,n:1200};
+const tabs={overview:"Experiment overview",explain:"Explanation lab",audit:"Reliability & audit",benchmark:"Research benchmark",methods:"Methods & evidence"};
+function query(extra={}){return new URLSearchParams({task:state.task,seed:state.seed,n:state.n,...extra}).toString();}
+function busy(text,error=false){$("live-status").textContent=text;$("live-status").classList.toggle("error",error);}
+async function api(path,extra={}){
+  // Yield to the browser before CPU-intensive training, then run locally.
+  const settings={task:state.task,seed:state.seed,n:state.n,...extra};
+  await new Promise(resolve=>setTimeout(resolve,25));
+  const exp=XAIEngine.getExperiment(settings.task,settings.seed,settings.n);
+  if(path==="/api/case")return exp.case(settings.model,settings.index,settings.target??null);
+  return exp.summary();
+}
+function active(){
+  document.querySelectorAll(".module").forEach(b=>b.classList.toggle("active",b.dataset.task===state.task));
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));
+  $("crumb").textContent=tabs[state.tab];
+}
+async function load(){
+  const request=++state.request;
+  state.caseRequest++;
+  state.data=null;$("run").disabled=true;$("export").disabled=true;$("export-csv").disabled=true;
+  $("panel").innerHTML='<div class="card loading">Training and calibrating three models on synthetic data…</div>';
+  busy("Running a reproducible experiment. Please wait.");
+  try{
+    const d=await api("/api/summary");
+    if(request!==state.request)return;
+    state.data=d;state.index=0;state.target=null;
+    $("title").textContent=d.title;$("description").textContent=d.description;
+    $("task-type").textContent=state.task==="thyroid"?"THYROID RESEARCH":"ONCOLOGY RESEARCH";
+    $("export").disabled=false;$("export-csv").disabled=false;
+    busy(`Seed ${d.seed} · ${d.train_count.toLocaleString()} training · ${d.cal_count.toLocaleString()} calibration · ${d.test_count.toLocaleString()} held-out records`);
+    render();
+  }catch(e){
+    if(request===state.request){busy(e.message,true);$("panel").innerHTML='<div class="error-box">'+esc(e.message)+'</div>';}
+  }finally{if(request===state.request)$("run").disabled=false;}
+}
+function header(title,sub,badge=""){return `<div class="cardhead"><div><h2>${title}</h2><p>${sub}</p></div>${badge?'<span class="pill">'+badge+'</span>':""}</div>`;}
+function metric(label,value,note){return `<div class="metric"><label>${label}</label><strong>${value}</strong><small>${note}</small></div>`;}
+function focused(){return state.data.results[state.model];}
+function overview(){
+  const d=state.data, r=focused(), m=r.metrics;
+  return `<div class="cards">${metric("Macro F1",fmt(m.macro_f1),"Equal class weighting")}${metric("Balanced accuracy",pct(m.balanced_accuracy),"Mean class recall")}${metric("ROC AUC",fmt(m.roc_auc),d.labels.length===3?"Macro one-vs-rest":"Binary discrimination")}${metric("Calibration error",fmt(m.ece),"Lower is better · top-label ECE")}</div>
+  <div class="grid2">
+    <article class="card">${header("Model comparison","Held-out macro F1 · fixed model configurations","Exploratory")}
+      ${Object.entries(d.results).map(([key,x])=>`<div class="bar-row"><div class="bar-top"><span>${x.model}${key===state.model?" · in focus":""}</span><b>${fmt(x.metrics.macro_f1)}</b></div><div class="track"><div class="fill ${key===state.model?"focus":""}" style="width:${x.metrics.macro_f1*100}%"></div></div></div>`).join("")}
+      <p class="caption">No hyperparameter tuning on the test set. Scores are not clinical performance estimates.</p>
+    </article>
+    <article class="card">${header("Synthetic cohort","Class composition and train/test partition")}
+      <div class="cohort-strip">${d.class_counts.map((n,i)=>`<div style="width:${100*n/d.n}%;background:${colors[i]}"></div>`).join("")}</div>
+      <div class="legend">${d.labels.map((l,i)=>`<span><i style="background:${colors[i]}"></i>${esc(l)} · ${d.class_counts[i]}</span>`).join("")}</div>
+      <div class="small-stats four"><div><b>${d.n.toLocaleString()}</b><small>Total records</small></div><div><b>${d.train_count}</b><small>Training</small></div><div><b>${d.cal_count}</b><small>Calibration</small></div><div><b>${d.test_count}</b><small>Held-out test</small></div></div>
+      <p class="caption">All observations are generated by a seeded simulation; no external dataset was used.</p>
+    </article>
+  </div>
+  <div class="grid2">
+    <article class="card">${header("Confusion matrix",r.model+" · actual rows, predicted columns")}
+      ${matrix(d.labels,m.confusion)}
+    </article>
+    <article class="card">${header("Class-level performance",r.model+" · held-out data")}
+      <div class="table-wrap"><table><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>n</th></tr></thead><tbody>${m.class_metrics.map((c,i)=>`<tr><td>${esc(d.labels[i])}</td><td>${fmt(c.precision)}</td><td>${fmt(c.recall)}</td><td>${fmt(c.f1)}</td><td>${c.support}</td></tr>`).join("")}</tbody></table></div>
+    </article>
+  </div>
+  <article class="card">${header("Complete benchmark","All three models with separate calibration data")}
+    <div class="table-wrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Balanced acc.</th><th>Macro F1</th><th>AUC</th><th>Multiclass Brier</th><th>Log loss</th><th>ECE</th></tr></thead><tbody>${Object.entries(d.results).map(([key,x])=>`<tr class="${key===state.model?"selected-row":""}"><td>${x.model}</td>${["accuracy","balanced_accuracy","macro_f1","roc_auc","brier","log_loss","ece"].map(k=>"<td>"+fmt(x.metrics[k])+"</td>").join("")}</tr>`).join("")}</tbody></table></div>
+  </article>
+  <article class="card spaced">${header("Paired model comparison","Same held-out observations · A minus B accuracy and Brier differences")}
+    <div class="table-wrap"><table><thead><tr><th>A / B</th><th>Both correct</th><th>A only</th><th>B only</th><th>Both wrong</th><th>Disagreement</th><th>Accuracy Δ</th><th>Brier Δ</th></tr></thead><tbody>${d.paired_comparison.map(v=>`<tr><td>${esc(v.a.toUpperCase())} / ${esc(v.b.toUpperCase())}</td><td>${v.both_correct}</td><td>${v.a_only_correct}</td><td>${v.b_only_correct}</td><td>${v.both_wrong}</td><td>${pct(v.disagreement_rate)}</td><td>${signed(v.accuracy_delta)}</td><td>${signed(v.brier_delta)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="caption">Positive accuracy Δ favors A; negative Brier Δ favors A. Descriptive comparison only; no inferential test or model selection.</p>
+  </article>`;
+}
+function matrix(labels,mat){
+  const max=Math.max(...mat.flat(),1);
+  return `<div class="table-wrap"><table class="matrix-table"><thead><tr><th>Actual ↓ / Pred. →</th>${labels.map(l=>"<th>"+esc(l)+"</th>").join("")}</tr></thead><tbody>${mat.map((row,i)=>`<tr><td>${esc(labels[i])}</td>${row.map((v,j)=>`<td style="background:${i===j?`rgba(8,127,120,${.10+.74*v/max})`:`rgba(178,90,70,${.05+.4*v/max})`};color:${i===j&&v/max>.7?"white":"#193a39"}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function explain(){
+  const d=state.data;
+  return `<article class="card spaced">${header("Select a simulated observation","Investigate model behavior on held-out fictional cases only.","Local explanation")}
+    <form class="controls" id="caseform"><div class="field"><label for="case-index">Test-set row (1–${d.test_count})</label><input id="case-index" type="number" min="1" max="${d.test_count}" value="${state.index+1}" required></div><button class="button primary" type="submit">Analyze observation</button><div id="case-status" role="status" class="caption"></div></form>
+    <div class="callout">Inputs are simulated dimensionless indices, not lab values. Explanations show how a model responds to its inputs; they do not establish causation or actionable medical advice.</div>
+  </article><div id="case-results" class="loading">Calculating local explanation…</div>`;
+}
+async function loadCase(){
+  const req=++state.caseRequest;
+  const extra={model:state.model,index:state.index};if(state.target!==null)extra.target=state.target;
+  if($("case-status"))$("case-status").textContent="Evaluating candidate scenarios…";
+  try{
+    const c=await api("/api/case",extra);
+    if(req!==state.caseRequest||state.tab!=="explain"||!$("case-results"))return;
+    const d=state.data;const a=c.attribution;const max=Math.max(...a.contributions.map(Math.abs),.00001);
+    const cf=c.counterfactual,comparison=c.counterfactual_comparison;
+    $("case-results").className="";
+    $("case-results").innerHTML=`<div class="grid2">
+      <article class="card">${header("Model prediction",esc(c.case_id)+" · "+focused().model)}
+      <div class="score">${esc(d.labels[c.predicted])}</div><div class="score-label">Simulated observed label: ${esc(d.labels[c.observed])}</div>
+      <div class="callout">90% nominal uncertainty set: <b>${c.prediction_set.length?c.prediction_set.map(i=>esc(d.labels[i])).join(", "):"Empty set"}</b>. Not a clinical confidence guarantee.</div>
+      <div class="callout"><b>Fixed research flag: ${c.confidence_flags.flagged?"Flagged":"Not flagged"}</b> · score margin ${pct(c.confidence_flags.margin)}${c.confidence_flags.reasons.length?" · "+esc(c.confidence_flags.reasons.map(r=>r.replaceAll("_"," ")).join("; ")):""}. Not a care or testing recommendation.</div>
+      ${c.probabilities.map((p,i)=>`<div class="prob"><span>${esc(d.labels[i])}</span><div class="track"><div class="fill ${i===c.predicted?"focus":""}" style="width:${p*100}%"></div></div><b>${pct(p)}</b></div>`).join("")}
+      </article>
+      <article class="card">${header("Local feature attribution","Reference-based exact Shapley · predicted-class probability")}
+        ${a.contributions.map((v,i)=>({v,i})).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)).map(({v,i})=>`<div class="attr"><span>${esc(d.features[i].label)}</span><div class="diverging"><i class="${v>=0?"pos":"neg"}" style="width:${Math.abs(v)/max*49}%"></i></div><b>${signed(v)}</b></div>`).join("")}
+        <p class="caption">Reference probability ${fmt(a.baseline)} + contributions = ${fmt(a.score)}. Additivity residual: ${a.residual.toExponential(1)}. Not the SHAP library.</p>
+      </article></div>
+      <article class="card spaced">${header("Counterfactual scenario","Support-and-stability ranked scenario with balanced regret alternative")}
+        <div class="controls"><div class="field"><label for="target">Alternative class</label><select id="target">${d.labels.map((l,i)=>i===c.predicted?"":`<option value="${i}" ${i===c.target?"selected":""}>${esc(l)}</option>`).join("")}</select></div><button class="button secondary" id="target-run">Search scenario</button></div>
+        <div class="callout">Locked features remain fixed. Candidates use training-donor values; combinations can still be unrealistic. A model class change is not a treatment recommendation.</div>
+        ${cf?`<div class="small-stats"><div><b>${pct(cf.probabilities[c.target])}</b><small>Alternative class probability</small></div><div><b>${cf.changed}</b><small>Modified inputs</small></div><div><b>${val(cf.distance)}</b><small>Standardized L1 distance</small></div></div>`:'<div class="empty">No target-class scenario was found under the current search constraints.</div>'}
+        <div class="table-wrap"><table><thead><tr><th>Feature</th><th>Original</th><th>Support + stability</th><th>Change</th><th>Balanced minimax</th><th>Change</th></tr></thead><tbody>${d.features.map((f,i)=>`<tr class="${cf&&Math.abs(cf.values[i]-c.values[i])>1e-8?"result-highlight":""}"><td>${esc(f.label)} ${f.locked?'<span class="locked">· locked</span>':""}</td><td>${val(c.values[i])}</td><td>${cf?val(cf.values[i]):"—"}</td><td>${cf?signed(cf.values[i]-c.values[i]):"—"}</td><td>${cf?val(comparison.balanced.values[i]):"—"}</td><td>${cf?signed(comparison.balanced.values[i]-c.values[i]):"—"}</td></tr>`).join("")}</tbody></table></div>
+        <p class="caption">${cf?cf.candidates.toLocaleString()+" valid candidate evaluations; "+comparison.shortlist_size+" distinct candidates rescored with training-support and target-retention terms.":"No valid candidate returned; absence is not proof of impossibility."}</p>
+        ${comparison.baseline? `<div class="table-wrap"><table><thead><tr><th>Comparison</th><th>Proximity baseline</th><th>Support + stability</th><th>Balanced minimax</th></tr></thead><tbody>
+        <tr><td>Standardized distance</td><td>${fmt(comparison.baseline.distance)}</td><td>${fmt(cf.distance)}</td><td>${fmt(comparison.balanced.distance)}</td></tr>
+        <tr><td>Modified features</td><td>${comparison.baseline.changed}</td><td>${cf.changed}</td><td>${comparison.balanced.changed}</td></tr>
+        <tr><td>Nearest target support distance</td><td>${fmt(comparison.baseline.support_distance)}</td><td>${fmt(cf.support_distance)}</td><td>${fmt(comparison.balanced.support_distance)}</td></tr>
+        <tr><td>Target retained after perturbations</td><td>${pct(comparison.baseline.target_retention)}</td><td>${pct(cf.target_retention)}</td><td>${pct(comparison.balanced.target_retention)}</td></tr>
+        <tr><td>Target retained in separate stress grid</td><td>${pct(comparison.baseline.stress_retention)}</td><td>${pct(cf.stress_retention)}</td><td>${pct(comparison.balanced.stress_retention)}</td></tr>
+        <tr><td>Joint stress retention (±0.15/0.30 SD)</td>${["baseline","enhanced","balanced"].map(k=>`<td>${pct(comparison[k].joint_retention)}</td>`).join("")}</tr>
+        <tr><td>Worst normalized shortlist regret</td>${["baseline","enhanced","balanced"].map(k=>`<td>${fmt(comparison[k].max_regret)}</td>`).join("")}</tr></tbody></table></div>
+        <p class="caption">Lower distance indicates closer recorded training support, not physiological plausibility. Perturbation retention uses ±0.10 training SD axis changes; the separate stress grid uses ±0.20 SD paired-axis changes, excluded from ranking. Improved retention can increase proximity cost. The balanced alternative minimizes maximum normalized regret within the shortlist, not clinical risk. The JSON contains all three complete candidates.</p>`:""}
+      </article><div class="controls"><button class="button secondary" id="case-export">↓ Export case analysis</button></div>`;
+    $("target-run").onclick=()=>{state.target=Number($("target").value);loadCase();};
+    $("case-export").onclick=()=>downloadJSON(`xaihealth-${state.task}-case-${c.index+1}.json`,{task:d.task,seed:d.seed,cohort:d.n,model:state.model,data_fingerprint:d.fingerprint,version:d.version,analysis:c});
+    $("case-status").textContent="Analysis complete.";
+  }catch(e){
+    if(req===state.caseRequest&&$("case-status")){
+      $("case-status").textContent=e.message;
+      $("case-results").className="";
+      $("case-results").innerHTML='<div class="error-box">'+esc(e.message)+'</div>';
+    }
+  }
+}
+function downloadJSON(name,data){download(name,JSON.stringify(data,null,2),"application/json");}
+function download(name,text,type){
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const link=document.createElement("a");link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function audit(){
+ const r=focused(),m=r.metrics,d=state.data,a=r.audit,u=r.reliability,f=r.confidence_audit;
+ return `<div class="cards">${metric("Top-label ECE",fmt(m.ece),"Lower is better")}${metric("Brier score",fmt(m.brier),"Sum over class errors")}${metric("Log loss",fmt(m.log_loss),"Lower is better")}${metric("Accuracy gap",pct(a.accuracy_gap),"Fictional group difference")}</div>
+ <div class="grid2"><article class="card">${header("Reliability diagram","Mean confidence vs observed accuracy","Held-out test")}
+   <canvas class="chart" id="calibration" role="img" aria-label="Reliability diagram with diagonal perfect calibration reference and observed confidence bins"></canvas>
+   <p class="caption">Points sized by bin support. The dashed diagonal represents ideal top-label calibration; small bins can be noisy.</p>
+ </article><article class="card">${header("Calibration bins","Nonempty confidence intervals")}
+ <div class="table-wrap"><table><thead><tr><th>Confidence bin</th><th>n</th><th>Mean score</th><th>Accuracy</th></tr></thead><tbody>${m.calibration.filter(x=>x.count).map(x=>`<tr><td>${Math.round(x.lower*100)}–${Math.round(x.upper*100)}%</td><td>${x.count}</td><td>${pct(x.confidence)}</td><td>${pct(x.accuracy)}</td></tr>`).join("")}</tbody></table></div></article></div>
+ <article class="card spaced">${header("Prediction-set reliability","Separate conformal score calibration · empirical coverage")}
+   <div class="small-stats four"><div><b>${pct(u.coverage)}</b><small>Observed coverage</small></div><div><b>${fmt(u.mean_set_size)}</b><small>Mean set size</small></div><div><b>${pct(u.singleton_rate)}</b><small>Singleton rate</small></div><div><b>${pct(u.empty_rate)}</b><small>Empty sets</small></div></div>
+   <p class="caption">Nominal coverage: 90%; calibration size: ${u.calibration_count}; descriptive Wilson interval: ${u.coverage_interval.map(pct).join("–")}. ${esc(u.note)}</p>
+   <div class="table-wrap"><table><thead><tr><th>Class</th><th>Held-out n</th><th>Empirical coverage</th></tr></thead><tbody>${u.class_coverage.map((v,i)=>`<tr><td>${esc(d.labels[i])}</td><td>${v.support}</td><td>${v.coverage===null?"—":pct(v.coverage)}</td></tr>`).join("")}</tbody></table></div>
+ </article>
+ <article class="card spaced">${header("Selective prediction","Fixed confidence thresholds · coverage and observed error")}
+   <div class="table-wrap"><table><thead><tr><th>Confidence threshold</th><th>Accepted n</th><th>Accepted fraction</th><th>Error among accepted</th></tr></thead><tbody>${u.risk_coverage.map(v=>`<tr><td>${pct(v.threshold)}</td><td>${v.accepted}</td><td>${pct(v.coverage)}</td><td>${v.risk===null?"—":pct(v.risk)}</td></tr>`).join("")}</tbody></table></div><p class="caption">Descriptive held-out diagnostic; threshold selection is not a deployment or clinical policy.</p>
+ </article>
+ <article class="card spaced">${header("Low-confidence flag audit","Fixed scores below 65%, margin below 15%, or non-agreeing singleton")}
+  <div class="small-stats four"><div><b>${f.accepted}/${f.support}</b><small>Not flagged</small></div><div><b>${optionalPct(f.overall_error)}</b><small>All-row error</small></div><div><b>${optionalPct(f.accepted_error)}</b><small>Not-flagged error</small></div><div><b>${optionalPct(f.error_capture)}</b><small>Errors flagged</small></div></div>
+  <p class="caption">Confidence-only 65% comparison: ${f.confidence_only.accepted} retained, ${optionalPct(f.confidence_only.accepted_error)} error among retained. Blank ratios indicate unavailable denominators.</p>
+  <div class="table-wrap"><table><thead><tr><th>Flag reason (overlap allowed)</th><th>Count</th></tr></thead><tbody>${Object.entries(f.reason_counts).map(([k,v])=>`<tr><td>${esc(k.replaceAll("_"," "))}</td><td>${v}</td></tr>`).join("")}</tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Recorded class</th><th>n</th><th>Not flagged</th><th>Not-flagged error</th><th>Flagged error</th></tr></thead><tbody>${f.by_class.map((v,i)=>`<tr><td>${esc(d.labels[i])}</td><td>${v.support}</td><td>${v.accepted}</td><td>${optionalPct(v.accepted_error)}</td><td>${optionalPct(v.flagged_error)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="caption">${esc(f.note)} Lower retained error may reflect discarding difficult records.</p>
+ </article>
+  <article class="card">${header("Subgroup audit","Fictional Group A/B · not protected demographic groups")}
+  <div class="table-wrap"><table><thead><tr><th>Group</th><th>n</th><th>Accuracy</th><th>Macro F1</th><th>Mean confidence</th>${d.labels.map(l=>"<th>"+esc(l)+" recall (n)</th>").join("")}</tr></thead><tbody>${a.groups.map(g=>`<tr><td>${g.group}</td><td>${g.count}</td><td>${pct(g.accuracy)}</td><td>${fmt(g.macro_f1)}</td><td>${pct(g.mean_confidence)}</td>${g.class_recall.map((v,i)=>`<td>${v===null?"—":pct(v)} (${g.class_support[i]})</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="caption">${esc(a.note)} No uncertainty interval or formal equivalence test is included.</p>
+ </article>`;
+}
+function chart(){
+ const c=$("calibration");if(!c||!state.data)return;
+ const dpi=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ if(w<40)return;c.width=w*dpi;c.height=h*dpi;const ctx=c.getContext("2d");ctx.scale(dpi,dpi);
+ const left=41,right=w-14,top=13,bottom=h-30;const x=v=>left+v*(right-left),y=v=>bottom-v*(bottom-top);
+ ctx.font="10px system-ui";ctx.fillStyle="#647b79";ctx.strokeStyle="#e1e9e8";
+ for(let i=0;i<=5;i++){const v=i/5;ctx.beginPath();ctx.moveTo(left,y(v));ctx.lineTo(right,y(v));ctx.stroke();ctx.fillText((v*100).toFixed(0)+"%",3,y(v)+3);ctx.fillText((v*100).toFixed(0)+"%",x(v)-9,bottom+15);}
+ ctx.setLineDash([5,5]);ctx.strokeStyle="#a4b9b8";ctx.beginPath();ctx.moveTo(x(0),y(0));ctx.lineTo(x(1),y(1));ctx.stroke();ctx.setLineDash([]);
+ const bins=focused().metrics.calibration.filter(b=>b.count);
+ ctx.strokeStyle="#087f78";ctx.lineWidth=2;ctx.beginPath();bins.forEach((b,i)=>i?ctx.lineTo(x(b.confidence),y(b.accuracy)):ctx.moveTo(x(b.confidence),y(b.accuracy)));ctx.stroke();
+ for(const b of bins){ctx.beginPath();ctx.arc(x(b.confidence),y(b.accuracy),Math.min(9,3+Math.sqrt(b.count)/2),0,2*Math.PI);ctx.fillStyle="#087f78";ctx.fill();ctx.strokeStyle="white";ctx.stroke();}
+ ctx.fillStyle="#647b79";ctx.textAlign="center";ctx.fillText("Mean confidence",w/2,h-3);
+}
+function methods(){
+ const d=state.data;
+ return `<div class="grid2"><article class="card">${header("Research foundation","Research themes informing the prototype")}
+ <ul class="method-list"><li><b>Thyroid classification and explainability</b><p>Alam et al., IEEE Access (2026), <em>Enhancing Thyroid Disease Diagnosis With Machine Learning and Counterfactual Explainable AI</em>. <a href="https://doi.org/10.1109/ACCESS.2026.3663497" target="_blank" rel="noopener">DOI</a>. Research themes include UCI-based thyroid classification, model evaluation and explainable AI. XAIHealth Analytics explores these themes through its own simulated experiments and historical-data benchmarks.</p></li>
+ <li><b>Oncology outcome modeling</b><p>Hossain et al., <em>Predicting Cancer Treatment Outcomes Using Machine Learning Enabled Clinical Decision Support Systems</em>, <em>Digital Health</em>, 12 (2026), 20552076261470185. <a href="https://doi.org/10.1177/20552076261470185" target="_blank" rel="noopener">DOI: 10.1177/20552076261470185</a>. This published scoping review informs research on predictive analytics, outcome modeling and explainable clinical decision-support methods. XAIHealth Analytics explores these themes through its own experimental modeling environment.</p></li></ul></article>
+ <article class="card">${header("Experiment protocol","Reproducibility and methodological boundaries")}
+ <ul class="method-list"><li><b>Data generation</b><p>Seeded simulated observations, arbitrary dimensionless features and labels. No clinical data or patient identifiable information.</p></li><li><b>Model evaluation</b><p>Stratified approximately 60/15/25 train, calibration and held-out test partition. Calibration is split into disjoint temperature-fit and conformal-score subsets. Test metrics are descriptive.</p></li><li><b>Explainability</b><p>Exact reference Shapley probabilities; finite constrained counterfactual comparison with support/stability and normalized minimax compromise ranking. Fixed low-confidence flags and paired model disagreement provide descriptive audits. Neither is a causal explanation.</p></li></ul></article></div>
+ <div class="grid2"><article class="card">${header("Reproducibility record","Current experiment fingerprint")}
+ <div class="small-stats"><div><b>${d.seed}</b><small>Seed</small></div><div><b>${d.n}</b><small>Cohort</small></div><div><b>${d.test_count}</b><small>Test records</small></div></div><span class="hash">${d.fingerprint}</span><p class="caption">FNV-1a 64-bit dataset identifier over canonical generated observations (non-cryptographic). Export the experiment JSON and retain the associated software version.</p></article>
+ <article class="card">${header("Research resources","Technical documentation and research records")}
+ <ul class="method-list"><li><b>Software resources</b><p>Source code, automated tests, build instructions and user manual.</p></li><li><b>Research records</b><p>Simulation and historical-data benchmarks, experiment protocols, reproducibility records and data attribution.</p></li></ul></article></div>`;
+}
+function benchmark(){
+ const b=globalThis.XAIResearchResults;
+ if(!b)return '<div class="empty">Research benchmark data are not loaded. Run the benchmark script and rebuild.</div>';
+ const names={thyroid:"Synthetic thyroid",oncology:"Synthetic oncology",uci_new_thyroid:"UCI thyroid (215)",uci_breast_recurrence:"UCI recurrence (286)"};
+ return `<article class="card spaced">${header("Actual retrospective and simulation benchmark","Five new fixed seeds (101–505) · internal evaluation · no patient-level values displayed")}
+ <div class="callout">Historical UCI data were used in separate new fits, not to validate the synthetic model. The breast dataset predicts recorded recurrence/no recurrence, not a treatment effect. Independent clinical validation is not established.</div>
+ <div class="small-stats"><div><b>${b.model_runs}</b><small>Model fits</small></div><div><b>${b.paired_counterfactual_attempts}</b><small>Scenario attempts</small></div><div><b>2</b><small>Public licensed datasets</small></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Cohort</th><th>Model</th><th>Macro F1</th><th>AUC</th><th>Set coverage</th><th>Mean size</th></tr></thead><tbody>${b.summary.map(r=>`<tr><td>${esc(names[r.dataset])}</td><td>${esc(r.model.toUpperCase())}</td><td>${fmt(r.macro_f1)}</td><td>${fmt(r.auc)}</td><td>${pct(r.coverage)}</td><td>${fmt(r.mean_set_size)}</td></tr>`).join("")}</tbody></table></div>
+ </article><article class="card spaced">${header("Paired counterfactual comparison","Aggregate target-support and stability analysis")}
+ <div class="table-wrap"><table><thead><tr><th>Cohort</th><th>Feasible / attempted</th><th>Baseline stability</th><th>Enhanced stability</th><th>Balanced joint stress</th><th>SSRC joint stress</th><th>Balanced max regret</th><th>SSRC max regret</th></tr></thead><tbody>${b.counterfactual_summary.map(r=>`<tr><td>${esc(names[r.dataset])}</td><td>${r.feasible}/${r.attempted}</td><td>${r.baseline_retention===null?"—":pct(r.baseline_retention)}</td><td>${r.enhanced_retention===null?"—":pct(r.enhanced_retention)}</td><td>${optionalPct(r.balanced_joint)}</td><td>${optionalPct(r.enhanced_joint)}</td><td>${r.balanced_regret===null?"—":fmt(r.balanced_regret)}</td><td>${r.enhanced_regret===null?"—":fmt(r.enhanced_regret)}</td></tr>`).join("")}</tbody></table></div>
+ <p class="caption">Finite shortlist, fixed ranking weights. The recurrence dataset has categorical features; no numerical-coordinate scenarios were applied to it. Lower support distance does not prove medical plausibility.</p>
+ <p class="caption">Sources: UCI Thyroid Disease, DOI 10.24432/C5D010; UCI Breast Cancer, DOI 10.24432/C51P4M; CC BY 4.0. Complete method, logs, dataset provenance and aggregate results are in the release package.</p>
+ </article>
+ <article class="card spaced">${header("Research flag benchmark","Pooled counts across dependent repeated splits · descriptive only")}
+ <div class="table-wrap"><table><thead><tr><th>Cohort / model</th><th>Not flagged</th><th>All error</th><th>Not-flagged error</th><th>Errors flagged</th><th>Confidence-only error</th></tr></thead><tbody>${b.confidence_summary.map(r=>`<tr><td>${esc(names[r.dataset])} · ${esc(r.model.toUpperCase())}</td><td>${optionalPct(r.accepted_fraction)}</td><td>${optionalPct(r.overall_error)}</td><td>${optionalPct(r.accepted_error)}</td><td>${optionalPct(r.error_capture)}</td><td>${optionalPct(r.confidence_only_error)}</td></tr>`).join("")}</tbody></table></div><p class="caption">Not flagged can be rare; retained error is conditional, not a global performance improvement. Repeated public records are not independent.</p></article>
+ <article class="card spaced">${header("Paired classifier benchmark","Across-seed mean paired test differences (A minus B)")}
+ <div class="table-wrap"><table><thead><tr><th>Cohort</th><th>Pair</th><th>Accuracy Δ</th><th>Disagreement</th><th>Brier Δ</th></tr></thead><tbody>${b.paired_model_summary.map(r=>`<tr><td>${esc(names[r.dataset])}</td><td>${esc(r.a.toUpperCase())} / ${esc(r.b.toUpperCase())}</td><td>${signed(r.mean_accuracy_delta)}</td><td>${pct(r.mean_disagreement)}</td><td>${signed(r.mean_brier_delta)}</td></tr>`).join("")}</tbody></table></div></article>
+ <div class="controls"><button id="research-export" class="button secondary">↓ Export benchmark summary</button></div>`;
+}
+function render(){
+ if(!state.data)return;
+ state.caseRequest++;
+ if(state.tab==="overview")$("panel").innerHTML=overview();
+ if(state.tab==="explain"){
+   $("panel").innerHTML=explain();
+   $("caseform").onsubmit=e=>{e.preventDefault();state.index=Number($("case-index").value)-1;state.target=null;loadCase();};
+   loadCase();
+ }
+ if(state.tab==="audit"){$("panel").innerHTML=audit();requestAnimationFrame(chart);}
+ if(state.tab==="methods")$("panel").innerHTML=methods();
+ if(state.tab==="benchmark"){$("panel").innerHTML=benchmark();if($("research-export"))$("research-export").onclick=()=>downloadJSON("xaihealth-research-benchmark.json",globalThis.XAIResearchResults);}
+}
+document.querySelectorAll(".module").forEach(b=>b.onclick=()=>{if(state.task!==b.dataset.task){state.task=b.dataset.task;state.tab="overview";active();load();}});
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;active();render();});
+$("experiment-form").onsubmit=e=>{e.preventDefault();state.seed=Number($("seed").value);state.n=Number($("cohort").value);load();};
+$("model").onchange=()=>{state.model=$("model").value;state.target=null;render();};
+window.addEventListener("resize",()=>{if(state.tab==="audit")chart();});
+$("export").onclick=()=>{
+  if(state.data)downloadJSON(`xaihealth-${state.task}-seed${state.seed}-n${state.n}.json`,state.data);
+};
+$("export-csv").onclick=()=>{
+  if(!state.data)return;
+  const d=state.data,keys=["accuracy","balanced_accuracy","macro_f1","roc_auc","brier","log_loss","ece"];
+  const lines=[["version","task","seed","cohort","model","temperature",...keys].join(",")];
+  for(const [id,result] of Object.entries(d.results))lines.push([d.version,d.task,d.seed,d.n,id,result.temperature,...keys.map(k=>result.metrics[k])].join(","));
+  download(`xaihealth-${state.task}-seed${state.seed}-n${state.n}.csv`,lines.join("\n")+"\n","text/csv");
+};
+active();load();
+
+</script>
+</body>
+</html>
