@@ -1,0 +1,8 @@
+# Methods
+Current release v0.4.0. See EXPERIMENT_PROTOCOL_V0.4.md (written before execution) and prior v0.3 plan for the inherited methods and historical amendment.
+1. Fixed logistic regression, random forest and extra randomized trees; deterministic seeds, disjoint train/cal/test. Calibration split row-disjoint into temperature and conformity subsets.
+2. Exact finite reference Shapley decomposition for simulated cases, no causality.
+3. Same finite feasible donor shortlist: baseline proximity/sparsity, support/stability weighted SSRC, minimax normalized regret across proximity/sparsity, instability and target support. Constant losses contribute zero regret; unavailable support omitted. Rank minimizes maximum regret, then mean regret then proximity tie-break. No novelty/clinical feasibility claim.
+4. Separate temperature and conformity calibration; 90% nominal prediction set, empirical coverage, set size and class support, ECE, Brier/log loss. Fixed research flags for score <0.65, margin <0.15 or set not a matching singleton. A singleton mismatch is logically redundant for a monotonic equal threshold, retained as a defensive check. Counts/ratios with null for unavailable denominators.
+5. Paired comparison on identical held-out records, including both correct, each only correct, both wrong, predicted label disagreement, paired accuracy and Brier differences. No statistical inference.
+6. Five new fixed seeds with all four cohorts, same authorized historical public data; no new external cohort or independent review. Report all results and trade-offs. Joint perturbation grid excluded from ranking; exploratory deterministic stress only. Numerical counterfactuals excluded for categorical breast recurrence.
