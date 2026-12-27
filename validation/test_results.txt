@@ -1,0 +1,34 @@
+✔ deterministic data generation and different-seed variation (10.577188ms)
+✔ invalid task, seed and cohort size rejected (0.392601ms)
+✔ train, calibration and test partitions are disjoint and exhaustive (0.619763ms)
+✔ probability distributions are finite and sum to one across all models (4.923319ms)
+✔ metrics, class supports, confusion and calibration counts reconcile (0.371409ms)
+✔ metrics agree with known perfect binary predictions (0.251499ms)
+✔ AUC uses tie-corrected ranks (0.187312ms)
+✔ metric convention: Brier sums errors over all classes (0.123887ms)
+✔ repeat training yields same dataset ID and summary (513.468351ms)
+✔ reference Shapley decomposition reconstructs model probability (76.013433ms)
+✔ counterfactual results flip target and keep locked features unchanged (86.458281ms)
+✔ empty feasible candidate set is reported as null (0.342465ms)
+✔ invalid case index, model or target rejected (0.180171ms)
+✔ JSON export has version, data fingerprint, manifest and finite metrics (0.668436ms)
+✔ temperature and conformity calibration partitions are disjoint and exhaustive (0.50509ms)
+✔ conformal threshold uses finite-sample rank and full-set fallback (0.207332ms)
+✔ empirical prediction-set metrics and selective coverage reconcile (0.202304ms)
+✔ enhanced counterfactual ranks fixed shortlist by the augmented objective (83.102115ms)
+✔ both tasks run at maximum offered cohort size (1853.941632ms)
+✔ minimax rank minimizes worst normalized regret; no-range axes map to zero (0.423738ms)
+✔ all three ranks valid, locked, and balanced regret cannot exceed either alternative (83.90295ms)
+✔ joint stress grid moves only unlocked coordinates and counts every sign combination (0.394414ms)
+✔ fixed low-confidence flags and empty denominators are explicit (0.339551ms)
+✔ paired comparison known disagreements, Brier and errors (0.248975ms)
+✔ confidence and paired counts reconcile with held-out test accuracy and class supports (0.251678ms)
+✔ offline controller traverses both modules, tabs, case and exports (1562.567354ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3523.412928

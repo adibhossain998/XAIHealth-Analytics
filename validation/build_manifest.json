@@ -1,0 +1,13 @@
+{
+  "edition": "Browser-only distribution",
+  "technical_version": "1.0.3",
+  "native_executable_included": false,
+  "files": [
+    {
+      "file": "XAIHealthAnalytics.html",
+      "bytes": 97275,
+      "sha256": "e888fddf6296145f8e32ed965a9fcd8d7b08edef763e44030d836b3b3b63748b"
+    }
+  ],
+  "note": "HTML payload matches the previously built and internally tested browser application; this is an integrity check, not a malware scan."
+}

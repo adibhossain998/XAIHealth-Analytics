@@ -1,0 +1,1 @@
+Verified name-only revision (internal 1.0.3) against preserved internal 1.0.2: identical results except version metadata. Three benchmark CSVs and styles matched byte-for-byte. Engine unchanged except version string.

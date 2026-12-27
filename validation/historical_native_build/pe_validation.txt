@@ -1,0 +1,2 @@
+PE validation passed: DOS/PE signature; AMD64, PE32+, GUI subsystem; ASLR/NX flags; expected OS imports; exactly embedded HTML; manifest hashes.
+Windows runtime execution NOT performed.

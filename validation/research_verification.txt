@@ -1,0 +1,1 @@
+Verified 60 model-run rows, 270 three-way comparisons, 60 paired classifier records, confidence-flag counts, 20 cohorts, partition counts, metric ranges, dataset hashes and paired aggregate calculations.

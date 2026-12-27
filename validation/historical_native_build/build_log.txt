@@ -1,0 +1,22 @@
+{
+  "version": "1.0.3",
+  "target": "Windows x86-64 PE32+ GUI",
+  "windows_runtime_status": "Not executed on Windows in this Linux environment.",
+  "build_tools": {
+    "python": "3.12.16",
+    "LLVM": "19 C API",
+    "ld": "GNU ld (GNU Binutils for Debian) 2.44"
+  },
+  "files": [
+    {
+      "file": "XAIHealthAnalytics.exe",
+      "bytes": 100864,
+      "sha256": "47e3e4c888185829e47cf36931e208a8095e5a1b106f245734561f9f36612176"
+    },
+    {
+      "file": "XAIHealthAnalytics.html",
+      "bytes": 97275,
+      "sha256": "e888fddf6296145f8e32ed965a9fcd8d7b08edef763e44030d836b3b3b63748b"
+    }
+  ]
+}
