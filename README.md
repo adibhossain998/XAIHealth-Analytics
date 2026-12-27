@@ -1,4 +1,4 @@
-# XAIHealth Analytics [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25676055.svg)](https://doi.org/10.5281/zenodo.25676055)
+# XAIHealth Analytics [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25693971.svg)](https://doi.org/10.5281/zenodo.25693971)
 
 Offline explainable AI and predictive healthcare analytics research prototype. This repository snapshot contains the source code, standalone browser release, build tools, test scripts, research datasets and technical validation records. The original full Version 1.0 archive includes additional private documentation.
 
