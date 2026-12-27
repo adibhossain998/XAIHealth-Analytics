@@ -40,4 +40,4 @@ See [verification report](validation/VERIFICATION_REPORT.md) for actual results 
 Run the commands in [Build and verification](docs/BUILD_AND_VERIFY.md) from the repository root. The manifest is [evidence/SHA256SUMS.txt](evidence/SHA256SUMS.txt), for the exact files supplied in this snapshot before any user changes.
 
 ## Intended use and rights
-Research and education only. No clinical diagnosis, patient-specific treatment recommendation, or clinical validation is claimed. Keep dataset attribution and third-party notices. No software distribution licence or copyright-ownership declaration is asserted by this repository. Review rights and obligations before any public release. Do not commit patient records, sensitive legal records, personal signatures, or credentials. Record future contributions and commits accurately.
+Research and education only. No clinical diagnosis, patient-specific treatment recommendation, or clinical validation is claimed. 
